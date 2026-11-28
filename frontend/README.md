@@ -1,18 +1,15 @@
 # Wallet UI
 
-Use Node 24.19 for the shared Prism mock. From the repository root, start each server in its own terminal.
-
-```sh
-npm --prefix tools/api-mock ci
-npm --prefix tools/api-mock start
-```
+Start the API using the [root setup instructions](../README.md), then run the frontend from the repository root:
 
 ```sh
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Open the local URL printed by Vite. Sign in with a disposable token for Prism. The wallets page requests the fixture list through the Vite proxy. For the running backend, set `LEDGER_API_TARGET=http://127.0.0.1:8000` when starting Vite and use a registered user's token.
+Open the URL printed by Vite. Choose **Register a user** to get a wallet access token, save it, and paste it on the sign-in page. The development proxy uses the local API on port 8000 by default.
+
+For Prism fixtures, start the mock with Node 24.19 in a separate terminal (`npm --prefix tools/api-mock ci` followed by `npm --prefix tools/api-mock start`) and launch Vite with `LEDGER_API_TARGET=http://127.0.0.1:4010 npm --prefix frontend run dev`.
 
 Feature screens use `src/api.js`. Pass a JSON body, method, headers and optional abort signal. For public or admin calls set `authenticated: false` and pass any required admin headers from memory. The result includes response headers for replay detection. Sign-out clears the user token from the current tab.
 

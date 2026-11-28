@@ -54,6 +54,8 @@ Existing team reference notes:
 
 ## Member A handover
 
+- [[projects/local-wallet-sign-in|Local wallet sign-in]]
+
 - [[projects/wallet-ui-handover|From registration to a funded wallet]]
 
 - [[projects/wallet-validation-handover|Wallet validation at the HTTP boundary]]
