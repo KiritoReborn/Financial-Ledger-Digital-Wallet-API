@@ -1,4 +1,19 @@
-.ledger-wallet-choices { margin-bottom: 1.5rem; }
+.ledger-wallet-choices { margin-bottom: 1.5rem; gap: .5rem; }
+.ledger-wallet-choices a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #6c9284;
+  border-radius: .55rem;
+  background: #f4faf7;
+  color: #214e40;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ledger-wallet-choices a:hover { background: #dcefe5; border-color: #295d48; }
+.ledger-wallet-choices a[aria-current="page"] { background: #215440; border-color: #215440; color: white; }
+.ledger-wallet-choices a:focus-visible { outline: 3px solid #a16b17; outline-offset: 3px; }
 .ledger-table-scroll { overflow-x: auto; margin-bottom: 1rem; }
 .ledger-history-table { width: 100%; border-collapse: collapse; text-align: left; }
 .ledger-history-table th, .ledger-history-table td {

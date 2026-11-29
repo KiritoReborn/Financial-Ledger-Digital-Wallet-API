@@ -713,6 +713,39 @@ components:
       - currency
       - created_at
       properties:
+        id:
+          $ref: '#/components/schemas/EntryCursor'
+        txn_id:
+          $ref: '#/components/schemas/ResourceId'
+        wallet_id:
+          $ref: '#/components/schemas/ResourceId'
+        type:
+          $ref: '#/components/schemas/Operation'
+        direction:
+          type: string
+          enum:
+          - DEBIT
+          - CREDIT
+        amount_minor:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        created_at:
+          type: string
+          format: date-time
+    HistoryEntry:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - txn_id
+      - wallet_id
+      - type
+      - direction
+      - amount_minor
+      - currency
+      - created_at
+      properties:
         description:
           type: string
           nullable: true
@@ -810,7 +843,7 @@ components:
         entries:
           type: array
           items:
-            $ref: '#/components/schemas/Entry'
+            $ref: '#/components/schemas/HistoryEntry'
         next_before_id:
           type: integer
           format: int64

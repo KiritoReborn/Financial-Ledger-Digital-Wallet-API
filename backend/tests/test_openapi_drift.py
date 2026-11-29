@@ -248,6 +248,7 @@ def test_response_field_missing_or_extra_is_drift():
 def test_nested_array_item_field_changing_type_is_drift():
     def change(contract):
         schema(contract, "Entry")["properties"]["amount_minor"] = {"type": "string"}
+        schema(contract, "HistoryEntry")["properties"]["amount_minor"] = {"type": "string"}
 
     paths = {item.path for item in drift_after(change)}
     assert {"/wallets/{id}/deposit", "/transactions/{id}/reverse",

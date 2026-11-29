@@ -42,3 +42,32 @@ article label { margin-block: .8rem; }
   .ledger-history-table td, .ledger-history-table th { padding: .5rem .3rem; }
   main > section { padding: 1rem; }
 }
+
+main > :is(.wallet-overview,.admin-grid) { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.wallet-grid,.admin-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
+.wallet-card { min-width: 0; background: white; padding: 0; border: 1px solid #bdcec6; border-radius: .9rem; overflow: hidden; box-shadow: 0 4px 16px #163c3010; }
+.wallet-face { padding: 1.35rem; color: white; background: linear-gradient(120deg,#163f37,#32634e); }
+.wallet-face h2 { font-size: 1rem; font-weight: 550; margin: 0; color: #dfede5; }
+.wallet-balance { margin: 1.2rem 0 0; font-size: clamp(1.4rem,2.6vw,2rem); font-weight: 650; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.wallet-balance small { font-size: .8rem; letter-spacing: .06em; }
+.wallet-card label,.wallet-actions { margin: 1rem; }
+.wallet-card label { font-size: .85rem; font-weight: 600; }
+.wallet-card input { width: 100%; font: .82rem ui-monospace,monospace; }
+.wallet-actions { display: flex; gap: .6rem; }
+.wallet-actions a { flex: 1; text-align: center; padding: .55rem; border: 1px solid #a7bdb1; border-radius: .5rem; text-decoration: none; font-weight: 600; }
+.wallet-actions a:last-child { background: #245843; color: white; }
+.wallet-actions a:hover { box-shadow: inset 0 0 0 2px #688b79; }
+.admin-tools { align-items: start; }
+.admin-grid .admin-panel,.admin-grid .admin-access,.wallet-overview > form { background: white; padding: clamp(1rem,3vw,1.65rem); border: 1px solid #bdcec6; border-radius: .9rem; box-shadow: 0 4px 16px #163c3010; min-width: 0; }
+.admin-access h2,.admin-access p { margin: 0; }
+.admin-grid .admin-access { max-width: 32rem; gap: 1rem; }
+.admin-grid .admin-banner { border-left: 3px solid #387660; background: white; }
+.admin-panel code { overflow-wrap: anywhere; }
+
+.recent-activity { margin-top: 1rem; padding: clamp(1rem,3vw,2rem); }
+.activity-heading,.activity-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.activity-heading { margin-bottom: .8rem; }
+.activity-heading h2 { margin: 0; }
+.activity-row { padding: .85rem .25rem; border-top: 1px solid #dae4dd; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+.activity-row:hover { background: #f3f8f5; }
+.activity-row small { display: block; color: #566a61; }
