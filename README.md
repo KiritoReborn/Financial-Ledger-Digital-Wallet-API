@@ -34,6 +34,8 @@ python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port "$PORT"
 
 Startup creates the database at `DATABASE_PATH` and applies pending migrations. From a second terminal, run `curl http://127.0.0.1:8000/health` (adjust the port if changed). A healthy database returns `{"status":"ok"}`. To run the local checks, activate the same environment and run `ruff check .` and `python -m pytest -q backend/tests tests`.
 
+See the [design document](docs/design.md) and the [OpenAPI and Prism guide](docs/api/README.md) for the runtime architecture and API contract.
+
 ## Important Notices
 
 * **Simulated funds only (SAF-1):** Deposits are simulated funding, not payments. No real money is moved, and the system must not be connected to real payment services.

@@ -49,6 +49,8 @@ source: "User-directed incremental C01 work"
 | 2026-11-25 | D | Added D07 brain-refine skill and validation tests, D09 admin security guide and CHANGELOG.md, and D10 financial integrity review note with brain/index.md links. | [[projects/2026-11-25-d10-reconciliation-review]] |
 | 2026-11-28 | D | Implemented D05 AdminPage (/admin) with in-memory credentials, reconciliation checks/mismatches, and confirmed idempotent reversals plus Node unit tests and Vite build verification. | [[projects/2026-11-28-d05-admin-ui]] |
 
+| 2026-11-29 | C | Rejected invalid wallet-history parameters, removed public FastAPI documentation routes, documented SQLite lock waiting and added the design views and traceability evidence. | [[projects/2026-11-29-c-srs-audit]] |
+
 This log records development and verification sessions.
 
 - 2026-11-28 · C06. Reapplied owner-only wallet history and transfer details to rewritten main. The focused suite passed 47 tests and the full Python suite passed 645. [[projects/2026-11-26-c06-history]]
