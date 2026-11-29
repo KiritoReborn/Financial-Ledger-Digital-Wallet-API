@@ -76,6 +76,21 @@ def test_deposit_and_transfer_document_key_header_auth_and_response():
         assert body == {"$ref": f"#/components/schemas/{component}"}
 
 
+def test_admin_routes_document_dual_auth_and_reversal_idempotency_header():
+    schemes = GENERATED["components"]["securitySchemes"]
+    assert schemes["bearerAuth"] == {"type": "http", "scheme": "bearer"}
+    assert schemes["adminKey"] == {"type": "apiKey", "in": "header", "name": "X-Admin-Key"}
+
+    reconcile_op = GENERATED["paths"]["/admin/reconcile"]["get"]
+    assert reconcile_op["operationId"] == "reconcile"
+    assert reconcile_op["security"] == [{"bearerAuth": [], "adminKey": []}]
+
+    reverse_op = GENERATED["paths"]["/transactions/{id}/reverse"]["post"]
+    assert reverse_op["security"] == [{"bearerAuth": [], "adminKey": []}]
+    headers = [item for item in reverse_op["parameters"] if item["in"] == "header"]
+    assert [(item["name"], item["required"]) for item in headers] == [("Idempotency-Key", True)]
+
+
 # Routes: undocumented or missing
 
 
@@ -156,7 +171,7 @@ def test_missing_and_optional_parameters_are_drift():
             "post", path, "parameters",
             "header 'idempotency-key' required app True, contract False",
         )
-        for path in ("/transfers", "/wallets/{id}/deposit")
+        for path in ("/transfers", "/wallets/{id}/deposit", "/transactions/{id}/reverse")
     }
 
 
@@ -403,3 +418,26 @@ def test_documented_required_header_still_gives_400_when_missing(client):
     )
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "IDEMPOTENCY_KEY_MISSING"
+
+
+def test_admin_routes_runtime_contract_and_missing_key_400(client):
+    admin_headers = {
+        "Authorization": "Bearer drift-admin-token",
+        "X-Admin-Key": "drift-admin-key",
+    }
+    reconcile_response = client.get("/admin/reconcile", headers=admin_headers)
+    assert reconcile_response.status_code == 200
+    validate(reconcile_response.json(), "Reconciliation")
+
+    unauth_response = client.post(
+        f"/transactions/{uuid4()}/reverse",
+        headers={"Authorization": "Bearer unknown"},
+    )
+    assert unauth_response.status_code == 401
+
+    missing_key_response = client.post(
+        f"/transactions/{uuid4()}/reverse",
+        headers=admin_headers,
+    )
+    assert missing_key_response.status_code == 400
+    assert missing_key_response.json()["error"]["code"] == "IDEMPOTENCY_KEY_MISSING"

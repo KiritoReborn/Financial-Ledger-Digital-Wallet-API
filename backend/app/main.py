@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api.admin import AdminCredentials, ReadSnapshot
+from .api.admin import AdminCredentials, ReadSnapshot, normalize_admin_openapi
 from .api.admin import router as admin_router
 from .api.deposit import router as deposit_router
 from .api.health import router as health_router
@@ -115,6 +115,7 @@ def create_app(
     application.include_router(wallets_router)
     application.include_router(health_router)
     application.include_router(admin_router)
+    normalize_admin_openapi(application)
     application.include_router(deposit_router)
     application.include_router(transfers_router)
     application.include_router(

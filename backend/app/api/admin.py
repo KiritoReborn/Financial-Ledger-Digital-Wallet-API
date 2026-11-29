@@ -16,21 +16,51 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader, HTTPBearer
 from pydantic import UUID4, BaseModel, ConfigDict
 
 from ..auth import ADMIN_ID, authenticated_user_id, bearer_token, token_digest
 from ..contracts import IdempotencyRequest
 from ..http import ApiError, error_response
 from ..posting import PostingError
-from ..services.idempotency import parse_idempotency_key, run_idempotent
+from ..services.idempotency import idempotency_key_openapi, parse_idempotency_key, run_idempotent
 from ..services.reconciliation import reconcile, sqlite_read_snapshot
 from ..services.reversal import poster, reverse_transaction
 from .errors import database_error
 
-router = APIRouter()
+# Document both admin credentials in OpenAPI; is_admin() still enforces
+# constant-time checks and returns the uniform 401 UNAUTHENTICATED envelope.
+bearer = HTTPBearer(scheme_name="bearerAuth", auto_error=False)
+admin_key_header = APIKeyHeader(name="X-Admin-Key", scheme_name="adminKey", auto_error=False)
+router = APIRouter(dependencies=[Depends(bearer), Depends(admin_key_header)])
+ADMIN_SECURITY: list[dict[str, list[str]]] = [{"bearerAuth": [], "adminKey": []}]
+_ADMIN_OPERATIONS = (
+    ("/admin/reconcile", "get"),
+    ("/transactions/{id}/reverse", "post"),
+)
+
+
+def normalize_admin_openapi(app: FastAPI) -> None:
+    """Combine admin bearerAuth and adminKey into one OpenAPI AND requirement."""
+    default_openapi = app.openapi
+
+    def custom_openapi() -> dict[str, object]:
+        if app.openapi_schema is not None:
+            return app.openapi_schema
+        schema = default_openapi()
+        paths = schema.get("paths", {})
+        for path, method in _ADMIN_OPERATIONS:
+            operation = paths.get(path, {}).get(method)
+            if isinstance(operation, dict):
+                operation["security"] = [dict(item) for item in ADMIN_SECURITY]
+        app.openapi_schema = schema
+        return schema
+
+    app.openapi = custom_openapi
+
 
 ReadSnapshot = Callable[[], AbstractContextManager[sqlite3.Connection]]
 
@@ -73,10 +103,21 @@ class ReconciliationChecks(BaseModel):
     entry_currencies_match: bool
 
 
+class ReconciliationMismatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    check: str
+    currency: str = ""
+    wallet_id: str = ""
+    txn_id: str = ""
+    expected: object
+    actual: object
+
+
 class ReconciliationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     ok: bool
     checks: ReconciliationChecks
-    mismatches: list[dict[str, object]]
+    mismatches: list[ReconciliationMismatch]
 
 
 class ReverseRequest(BaseModel):
@@ -120,7 +161,9 @@ def _read_snapshot(request: Request) -> ReadSnapshot:
 
 @router.get(
     "/admin/reconcile",
+    operation_id="reconcile",
     response_model=ReconciliationResult,
+    response_model_exclude_unset=True,
     tags=["admin"],
     responses={
         401: {"description": "Missing or invalid bearer token, or wrong admin key."},
@@ -164,6 +207,7 @@ def reconcile_ledger(request: Request) -> ReconciliationResult | JSONResponse:
     response_model=TransactionResponse,
     tags=["admin"],
     summary="Reverse an eligible transaction once",
+    openapi_extra=idempotency_key_openapi(),
     responses={
         400: {"description": "Idempotency-Key is missing or blank."},
         401: {"description": "Missing or invalid bearer token, or wrong admin key."},
