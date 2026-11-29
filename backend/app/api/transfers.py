@@ -8,7 +8,8 @@ no key and the client can retry once the cause is fixed.
 """
 
 import sqlite3
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
@@ -45,6 +46,19 @@ class TransferRequest(BaseModel):
     description: Annotated[str | None, Field(max_length=200)] = None
 
 
+# Documents the OpenAPI Transfer (EI-SW-2). The route returns a JSONResponse built
+# by post_transfer, so this model never changes a reply.
+class CreatedTransfer(BaseModel):
+    id: UUID
+    type: Literal["TRANSFER"]
+    from_wallet_id: UUID
+    to_wallet_id: UUID
+    amount_minor: int
+    currency: Currency
+    description: str | None
+    created_at: datetime
+
+
 def _authenticate(conn: sqlite3.Connection, request: Request) -> UUID:
     user_id = authenticated_user_id(conn, request.headers.get("authorization"))
     if user_id is None:
@@ -58,6 +72,7 @@ def _authenticate(conn: sqlite3.Connection, request: Request) -> UUID:
     operation_id="createTransfer",
     tags=["transfers"],
     summary="Transfer simulated funds idempotently",
+    response_model=CreatedTransfer,
     openapi_extra=idempotency_key_openapi(),
     responses={
         400: {"description": "Idempotency-Key is missing or blank."},

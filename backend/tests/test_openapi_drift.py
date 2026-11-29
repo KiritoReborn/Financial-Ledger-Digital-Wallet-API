@@ -1,8 +1,9 @@
-"""B08 OpenAPI drift check for the deposit and transfer routes against docs/api/openapi.yaml.
+"""B08 OpenAPI drift check for every API operation against docs/api/openapi.yaml (EI-SW-2).
 
-The first test is the CI gate. The rest prove the checker catches each kind of
-real divergence, ignores the approved non-semantic differences, and that the
-deposit and transfer responses match the documented schemas at runtime.
+The first tests are the CI gate. The rest prove the checker catches each kind
+of real divergence on any route, including success response fields and
+authentication, ignores the approved non-semantic differences, and keeps its
+pending list honest. The last tests check real deposit and transfer responses.
 """
 
 import copy
@@ -26,66 +27,85 @@ Drift = drift_check.Drift
 
 CONTRACT = drift_check.load_contract()
 GENERATED = create_app().openapi()
+BASELINE = set(drift_check.find_drift(GENERATED, CONTRACT))
 
 
-def drift_after(change):
-    """Apply change to a copy of the contract and return the drift it causes."""
-    contract = copy.deepcopy(CONTRACT)
-    change(contract)
-    return drift_check.find_drift(GENERATED, contract)
+def drift_after(change, document="contract"):
+    """Apply change to a copy of the contract (or app) and return only the drift it adds."""
+    contract, app = copy.deepcopy(CONTRACT), copy.deepcopy(GENERATED)
+    change(contract if document == "contract" else app)
+    return [item for item in drift_check.find_drift(app, contract) if item not in BASELINE]
 
 
-def transfer_body_schema(contract):
-    return contract["components"]["schemas"]["TransferRequest"]
+def schema(contract, name):
+    return contract["components"]["schemas"][name]
 
 
 # CI gate
 
 
-def test_deposit_and_transfer_match_the_documented_contract():
-    drift = drift_check.find_drift(GENERATED, CONTRACT)
-    assert not drift, "Undocumented API divergence:\n" + "\n".join(map(str, drift))
+def test_app_matches_the_documented_contract():
+    new, fixed = drift_check.check(GENERATED, CONTRACT)
+    assert not new, "Undocumented API divergence:\n" + "\n".join(map(str, new))
+    assert not fixed, (
+        "Fixed drift is still in PENDING_CONTRACT_FIXES; remove it:\n"
+        + "\n".join(map(str, fixed))
+    )
 
 
 def test_command_line_check_passes(capsys):
     assert drift_check.main() == 0
-    assert "OpenAPI drift check passed" in capsys.readouterr().out
+    assert "OpenAPI drift check passed for all 11 operations." in capsys.readouterr().out
 
 
-def test_deposit_and_transfer_document_key_header_and_bearer_auth():
-    for path in ("/wallets/{id}/deposit", "/transfers"):
+def test_every_operation_is_checked():
+    operations = drift_check.operations_of(GENERATED) | drift_check.operations_of(CONTRACT)
+    assert len(operations) == 11
+    assert ("get", "/transfers/{id}") in operations
+    assert ("post", "/transactions/{id}/reverse") in operations
+
+
+def test_deposit_and_transfer_document_key_header_auth_and_response():
+    for path, component in (("/wallets/{id}/deposit", "DepositTransaction"),
+                            ("/transfers", "CreatedTransfer")):
         operation = GENERATED["paths"][path]["post"]
         headers = [item for item in operation["parameters"] if item["in"] == "header"]
         assert [(item["name"], item["required"]) for item in headers] == [("Idempotency-Key", True)]
         assert operation["security"] == [{"bearerAuth": []}]
+        body = operation["responses"]["201"]["content"]["application/json"]["schema"]
+        assert body == {"$ref": f"#/components/schemas/{component}"}
 
 
-# Each kind of real divergence is caught
+# Routes: undocumented or missing
+
+
+def test_route_the_contract_does_not_document_is_drift():
+    def change(app):
+        app["paths"]["/debug"] = {"get": {"operationId": "debug", "responses": {"200": {}}}}
+
+    assert drift_after(change, "app") == [
+        Drift("get", "/debug", "missing", "operation is not in the contract")
+    ]
+
+
+def test_documented_route_the_app_does_not_serve_is_drift():
+    def change(app):
+        del app["paths"]["/wallets/{id}/transactions"]
+
+    assert drift_after(change, "app") == [
+        Drift("get", "/wallets/{id}/transactions", "missing", "operation is not in the app")
+    ]
+
+
+# Operation details on any route
 
 
 def test_renamed_operation_id_is_drift():
     def change(contract):
-        contract["paths"]["/transfers"]["post"]["operationId"] = "sendMoney"
+        contract["paths"]["/wallets"]["get"]["operationId"] = "allWallets"
 
     assert drift_after(change) == [
-        Drift("post", "/transfers", "operationId", "app 'createTransfer', contract 'sendMoney'")
-    ]
-
-
-def test_operation_missing_from_the_contract_is_drift():
-    def change(contract):
-        del contract["paths"]["/transfers"]
-
-    assert drift_after(change) == [
-        Drift("post", "/transfers", "missing", "operation is not in the contract")
-    ]
-
-
-def test_operation_missing_from_the_app_is_drift():
-    app = copy.deepcopy(GENERATED)
-    del app["paths"]["/transfers"]
-    assert drift_check.find_drift(app, CONTRACT) == [
-        Drift("post", "/transfers", "missing", "operation is not in the app")
+        Drift("get", "/wallets", "operationId", "app 'listWallets', contract 'allWallets'")
     ]
 
 
@@ -100,18 +120,22 @@ def test_status_the_contract_does_not_list_is_drift():
 
 def test_different_success_status_is_drift():
     def change(contract):
-        responses = contract["paths"]["/transfers"]["post"]["responses"]
+        responses = contract["paths"]["/users"]["post"]["responses"]
         responses["200"] = responses.pop("201")
 
-    assert Drift("post", "/transfers", "success", "app 201, contract 200") in drift_after(change)
+    assert Drift("post", "/users", "success", "app 201, contract 200") in drift_after(change)
 
 
-def test_different_security_is_drift():
-    def change(contract):
-        contract["paths"]["/wallets/{id}/deposit"]["post"]["security"] = []
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [("post", "/wallets/{id}/deposit"), ("get", "/wallets"), ("get", "/transfers/{id}")],
+)
+def test_missing_authentication_declaration_is_drift(method, path):
+    def change(app):
+        app["paths"][path][method]["security"] = []
 
-    assert drift_after(change) == [
-        Drift("post", "/wallets/{id}/deposit", "security", "app ['bearerAuth'], contract []")
+    assert drift_after(change, "app") == [
+        Drift(method, path, "security", "app [], contract ['bearerAuth']")
     ]
 
 
@@ -134,6 +158,9 @@ def test_missing_and_optional_parameters_are_drift():
         )
         for path in ("/transfers", "/wallets/{id}/deposit")
     }
+
+
+# Request bodies
 
 
 @pytest.mark.parametrize(
@@ -168,29 +195,17 @@ def test_missing_and_optional_parameters_are_drift():
     ],
 )
 def test_request_body_changes_are_drift(change, expected):
-    assert drift_after(lambda contract: change(transfer_body_schema(contract))) == [
+    assert drift_after(lambda contract: change(schema(contract, "TransferRequest"))) == [
         Drift("post", "/transfers", "requestBody", expected)
     ]
 
 
-def test_shared_schema_changes_reach_both_routes():
-    def change(contract):
-        contract["components"]["schemas"]["Amount"]["maximum"] = 500
-        contract["components"]["schemas"]["Currency"]["enum"] = ["INR", "USD"]
-
-    found = {(item.path, item.detail.split(" app ")[0]) for item in drift_after(change)}
-    assert found == {
-        ("/transfers", "field 'amount_minor'"),
-        ("/transfers", "field 'currency'"),
-        ("/wallets/{id}/deposit", "field 'amount_minor'"),
-    }
-
-
 def test_wallet_id_without_the_v4_rule_is_drift():
     def change(contract):
-        del contract["components"]["schemas"]["ResourceId"]["pattern"]
+        del schema(contract, "ResourceId")["pattern"]
 
-    assert {item.detail for item in drift_after(change)} == {
+    details = {item.detail for item in drift_after(change) if item.path == "/transfers"}
+    assert details == {
         (
             f"field '{field}' app {{'type': 'string', 'format': 'uuid4'}}, "
             "contract {'type': 'string', 'format': 'uuid'}"
@@ -199,13 +214,78 @@ def test_wallet_id_without_the_v4_rule_is_drift():
     }
 
 
+# Success response bodies
+
+
+def test_response_field_changing_type_is_drift_on_every_route_using_it():
+    def change(contract):
+        schema(contract, "Transfer")["properties"]["amount_minor"] = {"type": "string"}
+
+    assert set(drift_after(change)) == {
+        Drift("post", "/transfers", "response",
+              "201: amount_minor type app 'integer', contract 'string'"),
+        Drift("get", "/transfers/{id}", "response",
+              "200: amount_minor type app 'integer', contract 'string'"),
+    }
+
+
+def test_response_field_missing_or_extra_is_drift():
+    def change(contract):
+        wallet = schema(contract, "Wallet")["properties"]
+        wallet.pop("balance_minor")
+        wallet["nickname"] = {"type": "string"}
+
+    found = {(item.method, item.path, item.detail) for item in drift_after(change)}
+    for method, path, code, prefix in (
+        ("post", "/wallets", "201", ""),
+        ("get", "/wallets/{id}", "200", ""),
+        ("get", "/wallets", "200", "wallets[]."),
+    ):
+        assert (method, path, f"{code}: field '{prefix}balance_minor' only in the app") in found
+        assert (method, path, f"{code}: field '{prefix}nickname' only in the contract") in found
+
+
+def test_nested_array_item_field_changing_type_is_drift():
+    def change(contract):
+        schema(contract, "Entry")["properties"]["amount_minor"] = {"type": "string"}
+
+    paths = {item.path for item in drift_after(change)}
+    assert {"/wallets/{id}/deposit", "/transactions/{id}/reverse",
+            "/wallets/{id}/transactions"} <= paths
+    assert Drift(
+        "post", "/wallets/{id}/deposit", "response",
+        "201: entries[].amount_minor type app 'integer', contract 'string'",
+    ) in drift_after(change)
+
+
+def test_response_field_nullability_change_is_drift():
+    def change(contract):
+        schema(contract, "Transfer")["properties"]["description"].pop("nullable")
+
+    assert Drift(
+        "post", "/transfers", "response",
+        "201: description nullable app True, contract False",
+    ) in drift_after(change)
+
+
+def test_route_without_a_response_schema_is_drift():
+    def change(app):
+        app["paths"]["/transfers"]["post"]["responses"]["201"]["content"] = {
+            "application/json": {"schema": {}}
+        }
+
+    assert drift_after(change, "app") == [
+        Drift("post", "/transfers", "response", "201: only the contract documents a JSON body")
+    ]
+
+
 def test_new_drift_fails_the_command(monkeypatch, capsys):
     contract = copy.deepcopy(CONTRACT)
     contract["paths"]["/transfers"]["post"]["operationId"] = "sendMoney"
     monkeypatch.setattr(drift_check, "load_contract", lambda: contract)
 
     assert drift_check.main() == 1
-    assert "DRIFT  POST /transfers: operationId" in capsys.readouterr().out
+    assert "DRIFT    POST /transfers: operationId" in capsys.readouterr().out
 
 
 # Approved, non-semantic differences are ignored
@@ -218,7 +298,7 @@ def test_wording_examples_and_tags_are_not_drift():
         operation["description"] = "Different words"
         operation["tags"] = ["other"]
         operation["requestBody"]["content"]["application/json"]["example"] = {}
-        transfer_body_schema(contract)["properties"]["description"]["description"] = "Memo"
+        schema(contract, "TransferRequest")["properties"]["description"]["description"] = "Memo"
 
     assert drift_after(change) == []
 
@@ -230,11 +310,38 @@ def test_statuses_only_the_contract_lists_are_not_drift():
     assert drift_after(change) == []
 
 
-def test_only_the_deposit_and_transfer_routes_are_checked():
-    assert drift_check.CHECKED_OPERATIONS == (
-        ("post", "/wallets/{id}/deposit"),
-        ("post", "/transfers"),
-    )
+def test_response_formats_enums_required_and_limits_are_not_drift():
+    def change(contract):
+        transfer = schema(contract, "Transfer")
+        transfer["properties"]["created_at"].pop("format")
+        transfer["properties"]["type"]["enum"] = ["TRANSFER", "OTHER"]
+        transfer["required"] = ["id"]
+        schema(contract, "Amount")["maximum"] = 5
+
+    assert [item for item in drift_after(change) if item.kind == "response"] == []
+
+
+# The pending list only shrinks
+
+
+def test_pending_fixes_never_cover_deposit_or_transfer():
+    covered = {item.path for item in drift_check.PENDING_CONTRACT_FIXES}
+    assert covered.isdisjoint({"/wallets/{id}/deposit", "/transfers"})
+
+
+def test_a_fixed_pending_entry_fails_until_removed(monkeypatch):
+    stale = Drift("get", "/health", "security", "already fixed")
+    monkeypatch.setattr(drift_check, "PENDING_CONTRACT_FIXES",
+                        drift_check.PENDING_CONTRACT_FIXES | {stale})
+
+    _, fixed = drift_check.check(GENERATED, CONTRACT)
+
+    assert fixed == [stale]
+    assert drift_check.main() == 1
+
+
+def test_every_pending_entry_still_occurs():
+    assert drift_check.PENDING_CONTRACT_FIXES <= BASELINE
 
 
 # Runtime: real responses match the documented schemas
@@ -251,8 +358,8 @@ def client(tmp_path, monkeypatch):
 
 def validate(instance, schema_name):
     validator_class = pytest.importorskip("openapi_schema_validator").OAS30Validator
-    schema = {**CONTRACT["components"]["schemas"][schema_name], "components": CONTRACT["components"]}
-    validator_class(schema).validate(instance)
+    full = {**CONTRACT["components"]["schemas"][schema_name], "components": CONTRACT["components"]}
+    validator_class(full).validate(instance)
 
 
 def test_deposit_and_transfer_responses_match_the_contract_schemas(client):

@@ -86,6 +86,7 @@ FR-3.6,C06,owner-only-cursor-history-verified-local,https://github.com/KiritoReb
 SB-2,B10,notes-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/63,not-applicable,not-applicable,brain/projects/2026-11-28-b10-member-b-review.md
 FR-2.4,B10,notes-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/63,backend/tests/test_idempotency.py,not-applicable,brain/projects/2026-11-28-b10-fr-2-walkthrough.md
 FR-2.10,B10,notes-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/63,not-applicable,not-applicable,brain/resources/sqlite-begin-immediate-and-same-key-races.md
+EI-SW-2,B08,all-operations-drift-check,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/73,backend/tests/test_openapi_drift.py,not-applicable,brain/projects/2026-11-26-b08-openapi-drift.md
 DB-1,schema,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/18,tests/test_initial_schema.py,not-applicable,brain/projects/h02-database-migration.md
 DB-2,schema,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/18,tests/test_initial_schema.py,not-applicable,brain/projects/h02-database-migration.md
 DB-3,schema,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/18,tests/test_initial_schema.py,not-applicable,brain/projects/h02-database-migration.md
