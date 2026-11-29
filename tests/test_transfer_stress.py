@@ -6,9 +6,9 @@ import pytest
 from scripts import check_transfer_stress as stress
 
 
-@pytest.mark.parametrize("extra_success", [False, True])
+@pytest.mark.parametrize("unexpected_result", [None, (201, None), (503, "DATABASE_BUSY")])
 def test_http_harness_checks_the_reference_counts_and_balances(
-    monkeypatch, extra_success
+    monkeypatch, unexpected_result
 ):
     registrations = 0
     keys = set()
@@ -43,8 +43,11 @@ def test_http_harness_checks_the_reference_counts_and_balances(
             with lock:
                 assert key and key not in keys
                 keys.add(key)
-                if len(keys) <= 33 + extra_success:
+                if len(keys) <= 33:
                     return 201, {}
+                if len(keys) == 34 and unexpected_result is not None:
+                    status, code = unexpected_result
+                    return status, {"error": {"code": code}} if code else {}
             return 422, {"error": {"code": "INSUFFICIENT_FUNDS"}}
         if path == "/wallets/sender-wallet":
             assert method == "GET" and token == "test-user-1"
@@ -55,8 +58,9 @@ def test_http_harness_checks_the_reference_counts_and_balances(
         pytest.fail(f"Unexpected harness request {method} {path}")
 
     monkeypatch.setattr(stress, "request_json", request)
-    if extra_success:
-        with pytest.raises(ValueError, match="Unexpected transfer results"):
+    if unexpected_result is not None:
+        message = unexpected_result[1] or "Unexpected transfer results"
+        with pytest.raises(ValueError, match=message):
             stress.run_reference_workload(8000)
     else:
         result = stress.run_reference_workload(8000)

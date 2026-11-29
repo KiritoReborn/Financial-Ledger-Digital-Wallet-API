@@ -1,4 +1,7 @@
-"""Exercise the NFR-PERF-1 workload on a local API with a disposable ledger."""
+"""Exercise the NFR-PERF-1 workload on a local API with a disposable ledger.
+
+Send each transfer once. SQLite owns the five-second lock wait (ADR-006).
+"""
 
 import argparse
 import json
@@ -121,10 +124,7 @@ def run_reference_workload(port: int) -> StressResult:
         elapsed_ms = (perf_counter() - started_at) * 1_000
         error = payload.get("error")
         code = error.get("code") if isinstance(error, dict) else None
-        return (
-            status,
-            "INSUFFICIENT_FUNDS" if code == "INSUFFICIENT_FUNDS" else None,
-        ), elapsed_ms
+        return (status, code if isinstance(code, str) else None), elapsed_ms
 
     with ThreadPoolExecutor(max_workers=50) as workers:
         workload_started_at = perf_counter()
