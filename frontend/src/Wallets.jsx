@@ -42,6 +42,9 @@ export default function Wallets() {
     {wallets?.map(wallet => <article key={wallet.id}>
       <h2>{wallet.currency} wallet</h2>
       <p>{wallet.currency} {formatMinor(wallet.balance_minor, wallet.currency)}</p>
+      <label>Wallet ID
+        <input readOnly value={wallet.id} onFocus={event => event.target.select()} />
+      </label>
       <Link to={'/wallets/' + wallet.id + '/history'}>History</Link>
       {' · '}<Link to={'/deposit?wallet_id=' + encodeURIComponent(wallet.id)}>Deposit</Link>
     </article>)}

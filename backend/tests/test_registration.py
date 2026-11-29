@@ -108,3 +108,24 @@ def test_missing_secret_refuses_startup_before_database_creation(app, monkeypatc
     with pytest.raises(ValueError, match=variable), TestClient(app):
         pytest.fail("Startup should fail")
     assert not app.state.database.path.exists()
+
+
+def test_registration_and_wallet_use_configured_providers(api_environment):
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from app.contracts.fakes import FixedClock, SequenceIds
+
+    instant = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
+    user_id, wallet_id = uuid4(), uuid4()
+    app = create_app(clock=FixedClock(instant), ids=SequenceIds([user_id, wallet_id]))
+    with TestClient(app) as client:
+        registered = client.post("/users", json={"name": "Ada", "email": "ada@example.org"})
+        assert registered.status_code == 201
+        user = registered.json()
+        wallet = client.post(
+            "/wallets", json={"currency": "INR"}, headers={"Authorization": "Bearer " + user["token"]}
+        )
+        assert wallet.status_code == 201
+        assert (user["id"], wallet.json()["id"]) == (str(user_id), str(wallet_id))
+        assert user["created_at"] == wallet.json()["created_at"] == "2026-01-02T03:04:05Z"

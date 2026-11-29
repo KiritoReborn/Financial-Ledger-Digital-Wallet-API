@@ -34,3 +34,7 @@ Reviewed against main at `35b9e45`. The schema, migration, registration, token a
 | Second brain and decision records | The five research notes above are indexed in the vault. Both decision records link to their supporting research. |
 
 Final local verification passed on Python 3.11 with 649 tests, plus Ruff, vault validation, 55 frontend tests and the production frontend build.
+
+## Install check (DI-1)
+
+On 29 November the backend installed from a fresh copy of tracked files into an empty Python 3.11 virtual environment on macOS. Installing the development dependencies, starting the API with a new SQLite file and receiving a healthy response took 10 seconds. Python and package caches were already present on the host. A second run in a fresh Ubuntu 22.04 container (2 CPUs, 4 GB RAM, Python 3.11, empty pip cache) took 23 seconds from cloning commit `cc049b5` to a healthy API. Startup applied migrations 1 and 2 and created INR, JPY and USD system wallets. All 22 registration, authentication and wallet tests passed in that container.

@@ -10,7 +10,7 @@ from fastapi.security import HTTPBearer
 from pydantic import UUID4, BaseModel, ConfigDict, Field, field_validator
 
 from ..auth import authenticated_user_id
-from ..contracts import Currency, UtcClock, UuidIds
+from ..contracts import Currency
 from ..currencies import CURRENCY_EXPONENTS
 from ..http import ApiError, error_response
 from .errors import database_error
@@ -62,12 +62,12 @@ def create_wallet(
         with request.app.state.database.transaction() as conn:
             owner = _owner(conn, request)
             wallet = Wallet(
-                id=UuidIds().new_id(),
+                id=request.app.state.ids.new_id(),
                 user_id=UUID(owner),
                 currency=body.currency,
                 balance_minor=0,
                 is_system=False,
-                created_at=UtcClock().now(),
+                created_at=request.app.state.clock.now(),
             )
             inserted = conn.execute(
                 """INSERT INTO wallets (id, user_id, currency, created_at) VALUES (?, ?, ?, ?)
