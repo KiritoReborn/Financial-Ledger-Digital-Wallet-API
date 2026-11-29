@@ -34,3 +34,7 @@ Reviewed against main at `35b9e45`. The schema, migration, registration, token a
 | Second brain and decision records | The five research notes above are indexed in the vault. Both decision records link to their supporting research. |
 
 Final local verification passed on Python 3.11 with 649 tests, plus Ruff, vault validation, 55 frontend tests and the production frontend build.
+
+## Install check (DI-1)
+
+On 29 November the backend installed from a fresh copy of tracked files into an empty Python 3.11 virtual environment on macOS. Installing the development dependencies, starting the API with a new SQLite file and receiving a healthy response took 10 seconds. Python and package caches were already present on the host. A first-time setup on a newly provisioned machine is still unverified.

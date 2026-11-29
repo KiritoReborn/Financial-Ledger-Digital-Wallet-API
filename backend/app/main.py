@@ -17,6 +17,7 @@ from .api.transfers import router as transfers_router
 from .api.users import router as users_router
 from .api.wallets import router as wallets_router
 from .auth import authenticated_user_id, bootstrap_admin
+from .contracts import Clock, IdProvider, UtcClock, UuidIds
 from .database import SqliteDatabase, initialize_system_wallets
 from .health import DatabaseReadiness
 from .http import RequestContextMiddleware, RequestSafetyMiddleware, install_error_handlers
@@ -50,6 +51,8 @@ def _validate_frontend_origin(value: str) -> str:
 
 def create_app(
     *,
+    clock: Clock | None = None,
+    ids: IdProvider | None = None,
     readiness: DatabaseReadiness | None = None,
     frontend_origin: str | None = None,
     read_snapshot: ReadSnapshot | None = None,
@@ -79,6 +82,8 @@ def create_app(
         version="0.0.1",
         lifespan=lifespan,
     )
+    application.state.clock = clock if clock is not None else UtcClock()
+    application.state.ids = ids if ids is not None else UuidIds()
     application.state.database = database
     application.state.readiness = database if readiness is None else readiness
     application.state.read_snapshot = (

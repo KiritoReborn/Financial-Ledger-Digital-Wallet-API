@@ -90,3 +90,5 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 2026-11-28 · [[projects/member-a-stage-one-review|Stage 1 review for Member A]] links five research notes and two decision records. Rechecked the schema, migration, auth and wallet suites (83 tests) and the frontend suite (55 tests).
 
 2026-11-29 · [[projects/local-wallet-sign-in|Local sign-in]] (EI-UI-1). The wallet request returned 500 through Vite while the API health endpoint on port 8000 was healthy. Pointed the default proxy at the API and documented the explicit Prism target. In Chrome, registration issued a token, an invalid token was rejected, and the issued token opened the wallet dashboard. Reload and sign-out worked.
+
+2026-11-29 · SE-6 and DI-1. [[projects/fr-1-user-registration]] records the registration and wallet provider regression and sequence diagram. Updated the corresponding traceability rows and recorded the isolated install timing in [[projects/member-a-stage-one-review]].

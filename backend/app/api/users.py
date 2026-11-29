@@ -1,9 +1,9 @@
 """User registration (FR-1.1 and FR-1.2)."""
 
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Annotated
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from email_validator import validate_email
 from fastapi import APIRouter, Request
@@ -53,7 +53,8 @@ class UserCreated(BaseModel):
 def create_user(body: UserRequest, request: Request) -> UserCreated | JSONResponse:
     token, digest = issue_user_token()
     user = UserCreated(
-        id=uuid4(), name=body.name, email=body.email, token=token, created_at=datetime.now(UTC)
+        id=request.app.state.ids.new_id(), name=body.name, email=body.email, token=token,
+        created_at=request.app.state.clock.now()
     )
     try:
         with request.app.state.database.transaction() as conn:
