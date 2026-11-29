@@ -1,17 +1,157 @@
-/* B05 deposit and transfer screens. Builds on the shared style.css. */
-select { font: inherit; padding: .7rem; border-radius: .35rem; border: 1px solid #688273; background: white; }
-button:disabled { opacity: .55; cursor: not-allowed; }
-button.secondary { color: #245843; background: white; border: 1px solid #245843; }
-.detail { margin: 0; color: #4d6159; font-size: .9rem; overflow-wrap: anywhere; }
-.field-error { margin: 0; color: #9b2c1f; font-size: .9rem; }
-input[aria-invalid="true"] { border-color: #9b2c1f; }
-.operation { display: grid; gap: .6rem; max-width: 32rem; padding-top: 1rem; border-top: 1px solid #cbd7ce; }
-.outcome { padding: .9rem 1rem; border-radius: .5rem; border: 1px solid; }
-.outcome p { margin: .2rem 0; }
-.outcome.done { border-color: #7fae93; background: #eef6f0; }
-.outcome.uncertain { border-color: #c79a2b; background: #fdf6e3; }
-.outcome.rejected { border-color: #c46a5e; background: #fbeeec; }
-.badge { margin-left: .6rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .8rem;
-  color: white; background: #4a5fa8; vertical-align: middle; }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-code { font-size: .85rem; }
+/* B05 deposit and transfer screens. Everything is scoped under .mp-page so the
+   shared shell and other pages keep their own look; colours follow style.css. */
+.mp-page {
+  --mp-ink: #172e29;
+  --mp-muted: #51655d;
+  --mp-line: #cbd7ce;
+  --mp-soft: #eef3ee;
+  --mp-brand: #245843;
+  --mp-brand-ink: #ffffff;
+  --mp-focus: #2f7a5c;
+  --mp-ok: #1f6b45;
+  --mp-ok-bg: #eaf5ee;
+  --mp-warn: #8a5a00;
+  --mp-warn-bg: #fdf5e1;
+  --mp-bad: #9b2c1f;
+  --mp-bad-bg: #fbeeec;
+  --mp-replay: #3c4f9e;
+  color: var(--mp-ink);
+  display: grid;
+  gap: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+.mp-header h1 { margin: .15rem 0 .35rem; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.01em; }
+.mp-eyebrow { margin: 0; font-size: .78rem; font-weight: 650; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--mp-brand); }
+.mp-lede { margin: 0; color: var(--mp-muted); }
+
+/* Layout */
+.mp-grid { display: grid; gap: 1.25rem; align-items: start; }
+@media (min-width: 52rem) {
+  .mp-grid { grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 1fr); }
+  .mp-aside { position: sticky; top: 1rem; }
+}
+.mp-main { display: grid; gap: 1.25rem; min-width: 0; }
+
+/* Cards: the shell styles <section>; these are divs and forms, styled here. */
+.mp-card { background: white; border: 1px solid var(--mp-line); border-radius: .8rem;
+  padding: clamp(1.1rem, 3vw, 1.6rem); }
+.mp-page section.mp-card { padding: clamp(1.1rem, 3vw, 1.6rem); }
+.mp-card h2 { margin: 0 0 .9rem; font-size: 1.05rem; }
+.mp-page form.mp-form { max-width: none; margin: 0; display: grid; gap: 1.35rem; }
+.mp-empty p { margin: .25rem 0; }
+
+/* Fields */
+.mp-field { display: grid; gap: .45rem; }
+.mp-field > label, .mp-fieldset legend { font-weight: 600; }
+.mp-page .mp-field > label { display: flex; align-items: baseline; }
+.mp-optional { font-weight: 400; color: var(--mp-muted); font-size: .85rem; margin-left: .3rem; }
+.mp-page input { border: 1px solid #8aa094; border-radius: .45rem; padding: .7rem .8rem; font: inherit;
+  width: 100%; background: white; color: var(--mp-ink); }
+.mp-page input::placeholder { color: #8e9d96; }
+.mp-page input[aria-invalid="true"] { border-color: var(--mp-bad); }
+.mp-page :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.mp-help { margin: 0; font-size: .86rem; color: var(--mp-muted); overflow-wrap: anywhere; }
+.mp-help.is-error { color: var(--mp-bad); }
+.mp-count { text-align: right; }
+.mp-summary .mp-help + .mp-help { margin-top: .6rem; }
+.mp-inline { display: flex; gap: .5rem; }
+.mp-inline input { flex: 1; min-width: 0; }
+
+/* Wallet picker: native radios inside cards, so keyboard and screen readers work. */
+.mp-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.mp-fieldset legend { padding: 0; margin-bottom: .55rem; }
+.mp-wallets { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.mp-page label.mp-wallet { position: relative; display: grid; gap: .2rem; padding: .85rem 1rem;
+  border: 1.5px solid var(--mp-line); border-radius: .65rem; cursor: pointer; background: white;
+  transition: border-color .15s, box-shadow .15s, background .15s; }
+.mp-wallet:hover { border-color: #8aa094; }
+.mp-wallet.is-selected { border-color: var(--mp-brand); background: var(--mp-soft);
+  box-shadow: 0 0 0 1px var(--mp-brand) inset; }
+.mp-wallet input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0;
+  cursor: pointer; }
+.mp-wallet:has(input:focus-visible) { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.mp-currency { justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .05em;
+  padding: .12rem .45rem; border-radius: .3rem; background: var(--mp-brand); color: var(--mp-brand-ink); }
+.mp-wallet-balance { font-size: 1.15rem; font-weight: 650; }
+.mp-wallet-id { font-size: .78rem; color: var(--mp-muted); font-family: ui-monospace, monospace; }
+
+/* Amount */
+.mp-amount { display: flex; align-items: center; border: 1px solid #8aa094; border-radius: .55rem;
+  background: white; padding-right: .9rem; }
+.mp-amount:focus-within { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.mp-amount.has-error { border-color: var(--mp-bad); }
+.mp-page .mp-amount input { border: 0; font-size: 1.7rem; font-weight: 650; padding: .55rem .9rem;
+  outline: none; }
+.mp-amount-currency { font-weight: 700; color: var(--mp-muted); }
+.mp-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.mp-page button.mp-chip { background: var(--mp-soft); color: var(--mp-brand); border: 1px solid var(--mp-line);
+  border-radius: 999px; padding: .3rem .8rem; font-size: .88rem; font-weight: 600; }
+.mp-page button.mp-chip:hover { border-color: var(--mp-brand); }
+
+/* Buttons */
+.mp-page button { border-radius: .5rem; }
+.mp-page button.mp-submit { padding: .85rem 1rem; font-weight: 650; font-size: 1.02rem; }
+.mp-page button.mp-secondary { background: white; color: var(--mp-brand); border: 1px solid var(--mp-brand); }
+.mp-page button.mp-icon-button { background: transparent; color: var(--mp-brand); border: 1px solid var(--mp-line);
+  padding: .15rem .55rem; font-size: .78rem; margin-left: .4rem; }
+.mp-page button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Summary */
+.mp-summary dl, .mp-details { margin: 0 0 .9rem; display: grid; gap: .1rem; }
+.mp-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0;
+  border-bottom: 1px dashed var(--mp-line); }
+.mp-row dt { color: var(--mp-muted); }
+.mp-row dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.mp-row.is-total { border-bottom: 0; padding-top: .7rem; font-size: 1.1rem; }
+.mp-row.is-warning dd { color: var(--mp-bad); }
+
+/* Receipt */
+.mp-receipt { border-radius: .8rem; border: 1px solid; padding: 1.1rem 1.25rem; display: grid; gap: .55rem;
+  animation: mp-rise .2s ease-out; }
+.mp-receipt.is-pending { border-color: var(--mp-line); background: white; display: flex; align-items: center; gap: .8rem; }
+.mp-receipt.is-done { border-color: #8fc0a3; background: var(--mp-ok-bg); }
+.mp-receipt.is-uncertain { border-color: #e0bd6a; background: var(--mp-warn-bg); }
+.mp-receipt.is-rejected { border-color: #d99a90; background: var(--mp-bad-bg); }
+.mp-receipt p { margin: 0; }
+.mp-receipt-head { display: flex; align-items: center; gap: .7rem; }
+.mp-receipt h2 { margin: 0; font-size: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.mp-receipt h2:focus { outline: none; }
+.mp-status-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  color: white; font-weight: 800; flex: none; }
+.is-done .mp-status-icon { background: var(--mp-ok); }
+.is-uncertain .mp-status-icon { background: var(--mp-warn); }
+.is-rejected .mp-status-icon { background: var(--mp-bad); }
+.mp-receipt-note { color: var(--mp-ink); }
+.mp-details .mp-row { border-bottom-color: rgba(23, 46, 41, .15); }
+.mp-details code { font-size: .8rem; }
+.mp-badge { font-size: .74rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px;
+  background: var(--mp-replay); color: white; }
+.mp-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.mp-spinner { width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 3px solid var(--mp-line);
+  border-top-color: var(--mp-brand); animation: mp-spin .8s linear infinite; }
+
+/* Activity */
+.mp-activity ol { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; }
+.mp-activity li { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center;
+  padding: .55rem 0; border-bottom: 1px solid var(--mp-soft); }
+.mp-activity time { color: var(--mp-muted); font-size: .85rem; }
+.mp-pill { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  padding: .15rem .5rem; border-radius: 999px; }
+.mp-pill.is-done { background: var(--mp-ok-bg); color: var(--mp-ok); }
+.mp-pill.is-replayed { background: #e8ebf7; color: var(--mp-replay); }
+.mp-pill.is-uncertain { background: var(--mp-warn-bg); color: var(--mp-warn); }
+.mp-pill.is-rejected { background: var(--mp-bad-bg); color: var(--mp-bad); }
+
+@keyframes mp-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes mp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mp-receipt, .mp-spinner { animation: none; }
+  .mp-wallet { transition: none; }
+}
+@media (max-width: 30rem) {
+  .mp-activity li { grid-template-columns: auto 1fr; }
+  .mp-activity time { grid-column: 2; }
+}

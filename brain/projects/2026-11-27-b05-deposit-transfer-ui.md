@@ -65,5 +65,43 @@ web UI without ever moving money twice by accident.
 
   The console showed only the expected 422 and 500 responses.
 
+**Redesign, 2026-11-29.** The deposit and transfer screens got a fuller
+layout, still within the shell's palette and scoped to `.mp-` classes so other
+pages are untouched.
+- *Layout.* A page heading, then the form beside a sticky summary panel. On
+  narrow screens they stack into one column.
+- *Wallet cards.* Native radio buttons show the currency, the grouped balance
+  (12,540.50) and a short ID, and each has a spoken label for screen readers.
+- *Amount.* A large field with the currency inside it, quick chips (deposit:
+  100, 500, 1,000; transfer: 25%, 50%, Max), and a live "minor units sent"
+  line.
+- *Summary.* It shows balance now, the change and balance after, with a warning
+  when a transfer exceeds the balance.
+- *Recipient.* A paste button, a UUID check, recently used recipients, and a
+  0/200 counter on the note.
+- *Receipt.* A status icon, a plain-language explanation for each error code,
+  copy buttons for the transaction ID and key, the Replayed badge, and focus
+  moved to the result.
+- *Activity.* The last eight operations in this browser tab: amounts, IDs and
+  keys only, never tokens.
+- *Safety.* After a success the amount and note clear, so a second click cannot
+  start a second operation by accident.
+
+The display logic is in `frontend/src/money-ui.js`, with 24 tests in
+`frontend/tests/money-ui.test.js`. Balances go through `BigInt`, because the
+shared API client can return balances above 2^53 as `BigInt`.
+
+*Checked in the browser* against uvicorn with seeded test users:
+- a 50% transfer, and its replay with the badge and an unchanged balance
+- a deposit that cleared the form
+- a currency-mismatch rejection
+- the mobile layout
+
+The browser check caught three problems, all fixed:
+- my page `<header>` picked up the shell's navigation styling
+- the shared label style broke the "optional" tag onto its own line
+- the summary warning named `INSUFFICIENT_FUNDS` although the server answered
+  `CURRENCY_MISMATCH` first
+
 Related: [[projects/2026-11-27-b09-api-client]], [[projects/2026-11-25-b03-transfers]],
 [[projects/2026-11-25-b02-deposit]], [[log]].
