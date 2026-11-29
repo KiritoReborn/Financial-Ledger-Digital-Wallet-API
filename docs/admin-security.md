@@ -14,12 +14,15 @@ ledger-integrity controls of the **Financial Ledger & Digital Wallet API**
 - **Demonstration-level authentication (`SAF-1`):** Bearer tokens and
   `X-Admin-Key` exist to demonstrate API boundaries and constant-time checks;
   they are not production-grade authentication.
-- **Database-enforced append-only, not tamper-evident (`CA-3`):** SQLite
+- **Database-enforced append-only, not tamper-evident (`CA-3`, `OI-1`):** SQLite
   `BEFORE UPDATE` and `BEFORE DELETE` triggers (`db/migrations/002_immutability_triggers.sql`,
   `FR-4.1`) reject mutations to `transactions` and `ledger_entries` over SQL
   connections. The ledger does **not** maintain a cryptographic hash chain; an
   operator with direct filesystem access to the SQLite file could drop triggers
-  or insert balanced rows that reconciliation cannot detect.
+  or insert balanced rows that reconciliation cannot detect. Open Item `OI-1`
+  (confirming with the TA that database-enforced append-only triggers satisfy
+  `FR-4` without adding a hash chain) remains pending TA confirmation, so all
+  documentation continues to use the `CA-3` append-only description.
 
 ---
 
@@ -78,6 +81,9 @@ When tampering or corruption is detected, `ok` is `false` and each mismatch
 identifies the failing check, affected currency/wallet/transaction ID, and
 expected vs. actual values (`FR-5.3`).
 
+See [docs/reversal-and-reconciliation-diagrams.md](reversal-and-reconciliation-diagrams.md)
+for the `SE-2` reconciliation sequence and snapshot-isolation diagrams.
+
 ---
 
 ## 4. Idempotent Transaction Reversals (`POST /transactions/{id}/reverse`, `FR-4.2`–`FR-4.5`)
@@ -101,6 +107,9 @@ existing rows.
     key so the client can retry with the same key once funded, `FR-2.9`, `FR-4.5`)
   - Replay with identical key and target -> `201` with `Idempotent-Replayed: true`
   - Reuse of same key on a different target -> `422 IDEMPOTENCY_CONFLICT`
+
+See [docs/reversal-and-reconciliation-diagrams.md](reversal-and-reconciliation-diagrams.md)
+for the `SE-2` reversal sequence and rollback-flowchart diagrams.
 
 ---
 

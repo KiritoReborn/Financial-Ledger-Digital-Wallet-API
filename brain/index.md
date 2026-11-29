@@ -25,6 +25,7 @@ Open `brain/` as the Obsidian vault. Use `inbox/` for material to review, `proje
 - [[projects/2026-11-25-d02-reversal|D02 · Idempotent transaction reversals]]
 - [[projects/2026-11-25-d04-d08-security-ci|D04 & D08 · Admin security and CI validators]]
 - [[projects/2026-11-25-d10-reconciliation-review|D10 · Financial integrity and reconciliation review]]
+- [[projects/2026-11-29-d09-admin-contract-diagrams-oi1|D09 · Admin OpenAPI contract, SE-2 diagrams, OI-1 record, and v1.0.0 release prep]]
 
 The [[projects/2026-11-22-github-review|GitHub review]] tracks the open pull
 requests, workflow failures and decisions awaiting the team. See [[log]] for
