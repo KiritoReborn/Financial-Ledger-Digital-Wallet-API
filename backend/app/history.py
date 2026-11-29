@@ -36,6 +36,7 @@ class Transfer(TypedDict):
 
 
 class Entry(TypedDict):
+    description: str | None
     id: int
     txn_id: str
     wallet_id: str
@@ -141,7 +142,7 @@ def list_wallet_history(
     rows = connection.execute(
         """
         SELECT entry.id, entry.txn_id, txn.type, entry.direction,
-               entry.amount_minor, entry.currency, entry.created_at
+               entry.amount_minor, entry.currency, entry.created_at, txn.description
         FROM ledger_entries AS entry
         JOIN transactions AS txn ON txn.id = entry.txn_id
         WHERE entry.wallet_id = ? AND entry.id <= ?
@@ -153,6 +154,7 @@ def list_wallet_history(
     entries: list[Entry] = [
         {
             "id": entry_id,
+            "description": description,
             "txn_id": txn_id,
             "wallet_id": wallet_key,
             "type": kind,
@@ -161,7 +163,7 @@ def list_wallet_history(
             "currency": currency,
             "created_at": created_at,
         }
-        for entry_id, txn_id, kind, direction, amount_minor, currency, created_at in rows[:limit]
+        for entry_id, txn_id, kind, direction, amount_minor, currency, created_at, description in rows[:limit]
     ]
     return {
         "entries": entries,

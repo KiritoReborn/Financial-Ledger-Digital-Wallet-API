@@ -713,6 +713,9 @@ components:
       - currency
       - created_at
       properties:
+        description:
+          type: string
+          nullable: true
         id:
           $ref: '#/components/schemas/EntryCursor'
         txn_id:

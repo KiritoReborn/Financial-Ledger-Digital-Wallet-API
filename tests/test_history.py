@@ -168,6 +168,7 @@ def test_history_entries_match_posted_records(ledger):
             {
                 "id": entry_id,
                 "txn_id": str(txn_id),
+                "description": "Dinner" if kind == "TRANSFER" else None,
                 "wallet_id": str(ALICE_WALLET),
                 "type": kind,
                 "direction": direction,

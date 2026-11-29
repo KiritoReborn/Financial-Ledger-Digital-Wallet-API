@@ -97,3 +97,5 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 2026-11-29 · SE-6 and DI-1. [[projects/fr-1-user-registration]] records the registration and wallet provider regression and sequence diagram. Updated the corresponding traceability rows and recorded the isolated install timing in [[projects/member-a-stage-one-review]].
 
 2026-11-29 · The wallet dashboard now shows the wallet ID under its balance. Selecting the field highlights the ID for copying into the transfer form. The fresh Ubuntu installation results are recorded in [[projects/member-a-stage-one-review]].
+
+2026-11-29 · Wallet history now includes the transaction ID and the description saved when a transfer was created. Checked paging, ownership and the optional description against the API contract. Updated navigation, wallet cards and history styling for narrow and wide screens.

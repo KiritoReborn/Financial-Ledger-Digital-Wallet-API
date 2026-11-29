@@ -75,7 +75,9 @@ function HistoryEntries({ walletId }) {
         <tbody>{entries.map(entry => (
           <tr key={entry.id}>
             <td><strong>{entryTypes[entry.type]}</strong>
-              <small>{entry.direction === 'CREDIT' ? 'Credit' : 'Debit'}</small></td>
+              <small>{entry.direction === 'CREDIT' ? 'Credit' : 'Debit'}</small>
+              <small>Transaction ID <code>{entry.txn_id}</code></small>
+              <small>Note · {entry.description || 'No note'}</small></td>
             <td><time dateTime={entry.created_at}>
               {dateTime.format(new Date(entry.created_at))}
             </time></td>
