@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  activityKey, balanceAfter, exceedsBalance, explainError, formatAmount, quickAmounts,
-  readActivity, recentRecipients, recordActivity, shortId,
+  activityKey, avatarHue, balanceAfter, exceedsBalance, explainError, formatAmount, maskId,
+  quickAmounts, readActivity, recentRecipients, recordActivity, shortId,
 } from '../src/money-ui.js';
 import { toMinorUnits } from '../src/money.js';
 
@@ -22,6 +22,18 @@ test('groups thousands for each currency, including BigInt balances', () => {
 
 test('shortens wallet and transaction IDs', () => {
   assert.equal(shortId('07dabe09-6353-48d5-9920-a510fe46dbfd'), '07dabe09');
+});
+
+test('masks wallet IDs like account numbers, showing the last four characters', () => {
+  assert.equal(maskId('07dabe09-6353-48d5-9920-a510fe46dbfd'), '•••• dbfd');
+  assert.equal(maskId('5c170642-d367-4307-9aa2-20b9708097b7'), '•••• 97b7');
+});
+
+test('avatar hues are stable per wallet and within the colour wheel', () => {
+  const id = '5c170642-d367-4307-9aa2-20b9708097b7';
+  assert.equal(avatarHue(id), avatarHue(id));
+  assert.notEqual(avatarHue(id), avatarHue('07dabe09-6353-48d5-9920-a510fe46dbfd'));
+  for (const sample of [id, 'a', '']) assert.ok(avatarHue(sample) >= 0 && avatarHue(sample) < 360);
 });
 
 test('computes the balance after with BigInt, for numbers and BigInts alike', () => {

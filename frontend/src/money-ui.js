@@ -18,6 +18,18 @@ export function shortId(id) {
   return String(id).slice(0, 8);
 }
 
+// Banks show only the end of an account number; wallets get the same treatment.
+export function maskId(id) {
+  return '•••• ' + String(id).replace(/-/g, '').slice(-4);
+}
+
+// A stable hue for a wallet's monogram avatar, so the same recipient keeps its colour.
+export function avatarHue(id) {
+  let hash = 0;
+  for (const character of String(id)) hash = (hash * 31 + character.charCodeAt(0)) % 360;
+  return hash;
+}
+
 // The balance a wallet would have after this operation; null when unknown.
 export function balanceAfter(balance, amountMinor, kind) {
   if (balance === undefined || balance === null || amountMinor === null) return null;
