@@ -9,7 +9,8 @@ error, so a failed deposit stores no key and the client can retry.
 """
 
 import sqlite3
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Request
@@ -18,7 +19,7 @@ from fastapi.security import HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..auth import authenticated_user_id
-from ..contracts import IdempotencyRequest, OperationResult, PostingRequest
+from ..contracts import Currency, IdempotencyRequest, OperationResult, PostingRequest
 from ..http import ApiError
 from ..posting import LedgerPoster
 from ..services.idempotency import (
@@ -39,6 +40,28 @@ class DepositRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
     amount_minor: Annotated[int, Field(ge=1, le=10**12)]
+
+
+# Response models document the OpenAPI Transaction and Entry (EI-SW-2). The route
+# returns a JSONResponse built by _transaction_body, so they never change a reply.
+class DepositEntry(BaseModel):
+    id: int
+    txn_id: UUID
+    wallet_id: UUID
+    type: Literal["DEPOSIT", "TRANSFER", "REVERSAL"]
+    direction: Literal["DEBIT", "CREDIT"]
+    amount_minor: int
+    currency: Currency
+    created_at: datetime
+
+
+class DepositTransaction(BaseModel):
+    id: UUID
+    type: Literal["DEPOSIT", "TRANSFER", "REVERSAL"]
+    description: str | None
+    reverses_txn_id: UUID | None
+    created_at: datetime
+    entries: list[DepositEntry]
 
 
 def _authenticate(conn: sqlite3.Connection, request: Request) -> UUID:
@@ -109,6 +132,7 @@ def _transaction_body(conn: sqlite3.Connection, txn_id: UUID) -> dict[str, objec
     operation_id="deposit",
     tags=["wallets"],
     summary="Add simulated funds idempotently",
+    response_model=DepositTransaction,
     openapi_extra=idempotency_key_openapi(),
     responses={
         400: {"description": "Idempotency-Key is missing or blank."},

@@ -39,7 +39,8 @@ job, so no workflow edit was needed.
   - response headers and bodies (checked at runtime instead)
   - `anyOf: [X, null]` for optional fields and bodies
   - Pydantic's `uuid4` format versus the contract's v4 pattern
-- *Scope.* Only Member B's routes are checked.
+- *Scope.* At first only Member B's routes were checked. The extension below
+  covers all 11.
 - *Header documentation.* `Idempotency-Key` is documented through
   `openapi_extra` rather than a FastAPI `Header` parameter. Requests without it
   still get 400 `IDEMPOTENCY_KEY_MISSING`, not FastAPI's generic 422.
@@ -56,6 +57,37 @@ job, so no workflow edit was needed.
 **Found.** DEF-001 in `docs/defect-log.md`, fixed here: the deposit and
 transfer routes did not publish the `Idempotency-Key` header, and deposit did
 not publish bearer auth.
+
+**Extension to all 11 operations, 2026-11-29.** The team review asked the
+check to cover every route, including success response schemas and
+authentication declarations, so CI catches an undocumented route or a
+response field changing type.
+- *All routes.* `find_drift` now compares the union of the app's and the
+  contract's operations. A route on either side alone is drift.
+- *Response bodies.* Success responses are compared recursively, through
+  nested objects and array items, by field name, type and nullability.
+  `anyOf: [X, null]` counts the same as OpenAPI 3.0 `nullable: true`.
+  Formats, enums, required lists and limits on response fields are approved
+  differences, because response models often declare plain types and
+  defaults while runtime tests check the values.
+- *Our routes.* Deposit and transfer now publish their response schemas,
+  through the `DepositTransaction`, `DepositEntry` and `CreatedTransfer`
+  documentation models. Replies are unchanged: the routes still return a
+  `JSONResponse`.
+- *Pending fixes.* `PENDING_CONTRACT_FIXES` lists the drift on the health and
+  admin routes that is already scheduled to be fixed. The check fails on any
+  other drift, and on a listed item that no longer occurs, so each fix must
+  delete its entry and the list only shrinks.
+- *Evidence.* `backend/tests/test_openapi_drift.py` now has 33 tests. They
+  cover:
+  - an undocumented route, a missing route, and a missing auth declaration on
+    three routes
+  - a response field changing type on every route that uses it
+  - missing and extra response fields
+  - a nested array-item type change and a nullability change
+  - a route without a response schema
+  - the approved response differences
+  - the pending list's rules
 
 Related: [[projects/2026-11-25-b02-deposit]], [[projects/2026-11-25-b03-transfers]],
 [[projects/2026-11-19-c02-api-contract]], [[log]].
