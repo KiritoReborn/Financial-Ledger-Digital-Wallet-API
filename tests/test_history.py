@@ -338,6 +338,10 @@ def test_wallet_history_http_uses_the_returned_cursor(history_client, ledger):
         (f"/transfers/{MISSING_ID}", 404, "NOT_FOUND"),
         ("/transfers/not-a-uuid", 422, "VALIDATION_ERROR"),
         (f"/wallets/{ALICE_WALLET}/transactions?limit=101", 422, "VALIDATION_ERROR"),
+        (f"/wallets/{ALICE_WALLET}/transactions?limti=10", 422, "VALIDATION_ERROR"),
+        (f"/wallets/{ALICE_WALLET}/transactions?limit=1&limit=2", 422, "VALIDATION_ERROR"),
+        (f"/wallets/{ALICE_WALLET}/transactions?before_id=10&before_id=8", 422, "VALIDATION_ERROR"),
+        (f"/wallets/{ALICE_WALLET}/transactions?limit=10.0", 422, "VALIDATION_ERROR"),
     ],
 )
 def test_history_http_uses_shared_error_envelopes(history_client, path, status, code):

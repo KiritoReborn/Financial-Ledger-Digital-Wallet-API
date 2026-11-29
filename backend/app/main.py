@@ -77,6 +77,7 @@ def create_app(
         title="Financial Ledger & Digital Wallet API",
         description="Simulated-funds course project. Registration, health and administrative reconciliation.",
         version="0.0.1",
+        openapi_url=None,
         lifespan=lifespan,
     )
     application.state.database = database

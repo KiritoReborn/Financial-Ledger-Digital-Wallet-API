@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Path, Query, Security
+from fastapi import APIRouter, HTTPException, Path, Query, Request, Security
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -79,11 +79,22 @@ def create_history_router(
     def wallet_transactions(
         wallet_id: Annotated[str, Path(alias="id")],
         credentials: BearerCredentials,
+        request: Request,
         limit: Annotated[int, Query(ge=1, le=100)] = 20,
         before_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
     ) -> History | JSONResponse:
         try:
             with read_as_user(credentials) as (connection, user_id):
+                query = request.query_params
+                if not set(query) <= {"limit", "before_id"} or any(
+                    len(query.getlist(name)) != 1
+                    or not (value.isascii() and value.isdecimal())
+                    for name, value in query.items()
+                ):
+                    raise ApiError(
+                        422, "VALIDATION_ERROR",
+                        "History accepts at most one integer limit and one integer before_id.",
+                    )
                 return list_wallet_history(
                     connection, user_id=user_id, wallet_id=wallet_id, limit=limit, before_id=before_id
                 )

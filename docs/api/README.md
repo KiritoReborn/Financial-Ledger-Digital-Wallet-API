@@ -46,6 +46,10 @@ server's per-request generation behavior.
 
 ## Validation
 
+The running API has no public Swagger, ReDoc or OpenAPI JSON routes. Use
+`openapi.yaml` and the Prism mock for documentation, or call
+`create_app().openapi()` from Python to inspect the generated schema.
+
 From the repository root, run `python -m pip install -e ".[dev]"`, then
 `python -m pytest -q backend/tests tests`.
 Tests check path/method coverage, the OpenAPI document, schemas and examples,

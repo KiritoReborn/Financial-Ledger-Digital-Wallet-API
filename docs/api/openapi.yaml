@@ -385,6 +385,7 @@ paths:
     get:
       operationId: walletHistory
       summary: Read owned wallet entries newest first
+      description: The only query parameters are limit and before_id. Each may appear once.
       security:
       - bearerAuth: []
       parameters:

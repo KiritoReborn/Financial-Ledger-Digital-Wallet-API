@@ -117,3 +117,9 @@ def test_product_schema_exposes_expected_routes():
         assert paths[path]["get"]["security"] == [{"bearerAuth": []}]
     assert "get" in paths["/health"]
     assert not paths["/health"]["get"].get("security")
+
+
+@pytest.mark.parametrize("path", ["/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"])
+def test_fastapi_documentation_routes_are_not_served(path):
+    with TestClient(create_app()) as client:
+        assert client.get(path).status_code == 404
