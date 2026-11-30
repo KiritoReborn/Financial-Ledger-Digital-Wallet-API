@@ -3,7 +3,7 @@ title: "Why the stored digest cannot sign in"
 type: research
 author: "Harshith (Member A)"
 date: "2026-11-28"
-category: "inbox"
+category: "resources"
 tags: ["auth", "sqlite"]
 requirements: ["FR-1.2"]
 source: "backend/app/auth.py, issue_user_token and authenticated_user_id; backend/tests/test_wallet_creation.py"

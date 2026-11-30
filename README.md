@@ -16,7 +16,7 @@
 
 ## Setup & Run (about 10 minutes) — DI-1
 
-From a clean clone, run these commands in Bash with Python 3.11 and Git installed.
+From a clean clone, run these commands in Bash with Python 3.11, Node.js, and Git installed.
 
 ```bash
 git clone https://github.com/harshith-raj-06/Financial-Ledger-Digital-Wallet-API.git
@@ -32,7 +32,18 @@ set +a
 python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port "$PORT"
 ```
 
-Startup creates the database at `DATABASE_PATH` and applies pending migrations. From a second terminal, run `curl http://127.0.0.1:8000/health` (adjust the port if changed). A healthy database returns `{"status":"ok"}`. To run the local checks, activate the same environment and run `ruff check .` and `python -m pytest -q backend/tests tests`.
+Startup creates the database at `DATABASE_PATH` and applies pending migrations. From a second terminal, run `curl http://127.0.0.1:8000/health` (adjust the port if changed). A healthy database returns `{"status":"ok"}`. To run the backend checks, activate the same environment and run `ruff check .` and `python -m pytest -q backend/tests tests`.
+
+### Frontend (React + Vite)
+
+In a separate terminal from the repository root (with the API running on port `8000`), install dependencies once and start the Vite dev server:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open the local URL printed by Vite. To run frontend tests and build the production bundle, run `npm --prefix frontend test` and `npm --prefix frontend run build`. See [frontend/README.md](frontend/README.md) for proxy and Prism mock options.
 
 ## Important Notices
 

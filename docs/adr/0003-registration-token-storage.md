@@ -6,4 +6,4 @@ Registration must give the user a reusable bearer credential. Storing the issued
 
 The UI gives the user one opportunity to save the issued token. A later sign-in validates it before placing it in tab session storage. Losing the original token prevents signing in with its database value. Presenting a stored digest is a regression case on all three wallet routes.
 
-Evidence: [digest lookup](../../brain/inbox/bearer-token-digests.md), [token lifetime](../../brain/inbox/registration-token-lifetime.md), [dashboard PR](https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/58), [validation PR](https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/60).
+Evidence: [digest lookup](../../brain/resources/bearer-token-digests.md), [token lifetime](../../brain/resources/registration-token-lifetime.md), [dashboard PR](https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/58), [validation PR](https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/60).

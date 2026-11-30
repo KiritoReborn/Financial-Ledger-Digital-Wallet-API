@@ -32,9 +32,13 @@ requests, workflow failures and decisions awaiting the team. See [[log]] for
 verification history and [[projects/README|project notes]] for feature details.
 
 Existing team reference notes:
-- [[sqlite-immutability-triggers]]
-- [[constant-time-secret-comparison]]
-- [[sqlite-read-only-transaction-snapshots]]
+- [[resources/sqlite-immutability-triggers|SQLite immutability triggers]]
+- [[resources/constant-time-secret-comparison|Constant-time secret comparison]]
+- [[resources/sqlite-read-only-transaction-snapshots|SQLite read-only transaction snapshots]]
+- [[resources/transaction-ownership|Transaction ownership in the API]]
+- [[resources/bearer-token-digests|Why the stored digest cannot sign in]]
+- [[resources/registration-token-lifetime|Where the registration token lives]]
+- [[resources/exact-wallet-balance-display|Keeping the last digit of a wallet balance]]
 - [[resources/sqlite-schema-constraints|SQLite schema constraints]]
 - [[resources/sqlite-migration-transactions|SQLite migration transactions]]
 - [[resources/idempotency-keys-and-request-fingerprints|Idempotency keys and request fingerprints]]
@@ -44,13 +48,7 @@ Existing team reference notes:
 
 ## Inbox
 
-- [[inbox/transaction-ownership|Transaction ownership in the API]]
-
-- [[inbox/bearer-token-digests|Why the stored digest cannot sign in]]
-
-- [[inbox/registration-token-lifetime|Where the registration token lives]]
-
-- [[inbox/exact-wallet-balance-display|Keeping the last digit of a wallet balance]]
+No unfiled inbox notes (all captures filed under `resources/` via `brain-refine`).
 
 
 ## Member A handover

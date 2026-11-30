@@ -101,3 +101,14 @@ EI-UI-8,balance display,merged,https://github.com/KiritoReborn/Financial-Ledger-
 DI-1,local setup,fresh environment timed on macOS,,,manual install and health check,not-applicable,brain/projects/member-a-stage-one-review.md
 SK-1,source intake,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/47,tests/test_brain_ingest.py,skills/brain-ingest/SKILL.md,brain/projects/member-a-stage-one-review.md
 SE-6,registration and wallets,verified on local branch,,,backend/tests/test_registration.py::test_registration_and_wallet_use_configured_providers,not-applicable,brain/projects/fr-1-user-registration.md
+FR-4.1,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,tests/test_immutability_triggers.py,not-applicable,brain/resources/sqlite-immutability-triggers.md
+FR-4.4,D02,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,backend/tests/test_reversal.py,not-applicable,brain/projects/2026-11-25-d02-reversal.md
+EI-UI-6,D05,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/65,frontend/tests/admin.test.js,not-applicable,brain/projects/2026-11-28-d05-admin-ui.md
+SK-5,D06,merged,,,tests/test_local_check_skill.py,skills/local-check/SKILL.md,brain/projects/2026-11-25-d04-d08-security-ci.md
+SK-3,D07,merged,,,tests/test_brain_refine_skill.py,skills/brain-refine/SKILL.md,brain/projects/2026-11-25-d10-reconciliation-review.md
+SAF-1,D09,merged,,,scripts/validate_repo_docs.py,not-applicable,brain/projects/2026-11-25-d10-reconciliation-review.md
+CA-1,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,backend/tests/test_reversal.py,not-applicable,brain/projects/2026-11-25-d02-reversal.md
+CA-2,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,tests/test_immutability_triggers.py,not-applicable,brain/resources/sqlite-immutability-triggers.md
+CA-3,D09,append-only-documented-oi1-pending,,,tests/test_immutability_triggers.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
+SE-2,D09,admin-diagrams-verified,,,backend/tests/test_openapi_drift.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
+SE-6,D02,reversal-providers-verified,,,backend/tests/test_reversal.py::test_reverse_endpoint_uses_configured_clock_and_id_providers,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md

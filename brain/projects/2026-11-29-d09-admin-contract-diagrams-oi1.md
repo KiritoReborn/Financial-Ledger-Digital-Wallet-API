@@ -70,13 +70,24 @@ Linked the diagrams from `docs/admin-security.md`.
   - [ ] If a hash chain is required: open a follow-up ADR + migration (`003_*`)
     issue and update `FR-4` / `FR-5`.
 
-## 4. Release Changelog & Local Tag Prep (`VC-5`)
+## 4. Release Changelog, Rebase & Member D Closeout (`VC-5`, `DI-1`, `SE-5`, `SE-6`, `SK-3`)
 
 - Promoted `[Unreleased]` items into `## [1.0.0] - 2026-11-29` in `CHANGELOG.md`
   while keeping an `[Unreleased]` section tracking open item `OI-1`.
-- Prepared local annotated tag `v1.0.0` (not pushed to remote).
+- Rebased `feat/d09-admin-contract-diagrams-release` onto `origin/main`
+  (`3757a92`) on 2026-11-30 and updated local annotated tag `v1.0.0` (not pushed).
+- Added frontend install/start/test/build instructions (`npm --prefix frontend ...`)
+  to `README.md` (`DI-1`).
+- Wired `app.state.clock` and `app.state.ids` into `reverse_ledger_transaction`
+  in `backend/app/api/admin.py` with a regression test in
+  `backend/tests/test_reversal.py` (`SE-6`).
+- Added Member D's remaining rows (`FR-4.1`, `FR-4.4`, `EI-UI-6`, `SK-3`,
+  `SK-5`, `SAF-1`, `CA-1`–`CA-3`, `SE-2`, `SE-6`) to `docs/traceability.csv` (`SE-5`).
+- Filed the 4 `brain/inbox/` captures and 3 root research notes into
+  `brain/resources/` via `brain-refine` (`SK-3`) and repaired ADR/vault links.
 
-Related: [[sqlite-immutability-triggers]], [[constant-time-secret-comparison]],
-[[sqlite-read-only-transaction-snapshots]], [[projects/2026-11-26-b08-openapi-drift]],
-[[projects/2026-11-25-d02-reversal]], [[projects/2026-11-20-d03-reconciliation]],
-[[log]].
+Related: [[resources/sqlite-immutability-triggers]],
+[[resources/constant-time-secret-comparison]],
+[[resources/sqlite-read-only-transaction-snapshots]],
+[[projects/2026-11-26-b08-openapi-drift]], [[projects/2026-11-25-d02-reversal]],
+[[projects/2026-11-20-d03-reconciliation]], [[log]].
