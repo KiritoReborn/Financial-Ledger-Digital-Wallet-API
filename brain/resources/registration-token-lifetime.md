@@ -3,7 +3,7 @@ title: "Where the registration token lives"
 type: research
 author: "Harshith (Member A)"
 date: "2026-11-28"
-category: "inbox"
+category: "resources"
 tags: ["registration", "browser"]
 requirements: ["EI-UI-1"]
 source: "SRS.pdf, EI-UI-1; frontend/src/Register.jsx and frontend/src/main.jsx"

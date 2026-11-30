@@ -2,7 +2,7 @@
 title: Transaction ownership in the API
 author: Harshith
 date: 2026-11-26
-category: inbox
+category: resources
 tags: [sqlite, transactions]
 requirements: [FR-3.1, SK-1]
 source: SRS.pdf, section 2.1

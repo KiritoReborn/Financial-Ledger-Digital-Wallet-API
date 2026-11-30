@@ -68,7 +68,7 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 
 2026-11-25 · Completed [[projects/fr-1-wallets]]. Verified owner-only reads, foreign and unknown IDs, system-wallet recovery across restarts, and deposit compatibility.
 
-2026-11-26 · Ran brain-ingest on SRS §2.1 and captured the caller-owned SQLite transaction boundary in [[inbox/transaction-ownership]]. The inbox entry is ready for filing with brain-refine.
+2026-11-26 · Ran brain-ingest on SRS §2.1 and captured the caller-owned SQLite transaction boundary in [[resources/transaction-ownership]]. The inbox entry is ready for filing with brain-refine.
 
 2026-11-28 · C09. Checked Member C's work against rewritten main `1ec69e1` and the revised distribution. Updated the [status table](../docs/member-c-progress.md) and [traceability matrix](../docs/traceability.csv) using the merged posting, recovery and HTTP integration evidence.
 
@@ -84,11 +84,11 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 
 2026-11-28 · Added [[projects/wallet-validation-handover|Wallet validation at the HTTP boundary]] with the H09 command and the checks for rejected writes.
 
-2026-11-28 · Captured [[inbox/bearer-token-digests|Why the stored digest cannot sign in]] from backend/app/auth.py, issue_user_token and authenticated_user_id; backend/tests/test_wallet_creation.py.
+2026-11-28 · Captured [[resources/bearer-token-digests|Why the stored digest cannot sign in]] from backend/app/auth.py, issue_user_token and authenticated_user_id; backend/tests/test_wallet_creation.py.
 
-2026-11-28 · Captured [[inbox/registration-token-lifetime|Where the registration token lives]] from SRS.pdf, EI-UI-1; frontend/src/Register.jsx and frontend/src/main.jsx.
+2026-11-28 · Captured [[resources/registration-token-lifetime|Where the registration token lives]] from SRS.pdf, EI-UI-1; frontend/src/Register.jsx and frontend/src/main.jsx.
 
-2026-11-28 · Captured [[inbox/exact-wallet-balance-display|Keeping the last digit of a wallet balance]] from SRS.pdf, EI-UI-8; frontend/src/api.js; frontend/tests/balances.test.js.
+2026-11-28 · Captured [[resources/exact-wallet-balance-display|Keeping the last digit of a wallet balance]] from SRS.pdf, EI-UI-8; frontend/src/api.js; frontend/tests/balances.test.js.
 
 2026-11-28 · [[projects/member-a-stage-one-review|Stage 1 review for Member A]] links five research notes and two decision records. Rechecked the schema, migration, auth and wallet suites (83 tests) and the frontend suite (55 tests).
 
@@ -101,3 +101,9 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 2026-11-29 · Wallet history now includes the transaction ID and the description saved when a transfer was created. Checked paging, ownership and the optional description against the API contract. Updated navigation, wallet cards and history styling for narrow and wide screens.
 
 2026-11-29 · Redesigned the wallet dashboard with a responsive card grid (`Wallets.jsx`) and added a `RecentActivity` feed (`RecentActivity.jsx`) showing the latest 5 transactions across user wallets. Updated the Admin page layout (`AdminPage.jsx`) and wallet history selector pills (`ledger-pages.css`, `style.css`).
+
+2026-11-29 · D09 (EI-SW-2, SE-2, OI-1, VC-5). Updated `backend/app/api/admin.py` and `backend/app/main.py` so the generated OpenAPI schema declares combined `bearerAuth` + `adminKey` security on both admin routes, `Idempotency-Key` on `POST /transactions/{id}/reverse`, `operation_id="reconcile"`, and typed `ReconciliationMismatch` items, clearing all 10 admin entries from `scripts/check_openapi_drift.py`. Added `SE-2` sequence and flowchart diagrams in `docs/reversal-and-reconciliation-diagrams.md`, documented `DEF-002` in `docs/defect-log.md`, recorded pending TA confirmation for `OI-1` in [[projects/2026-11-29-d09-admin-contract-diagrams-oi1]], and prepared `CHANGELOG.md` for `v1.0.0`.
+
+2026-11-30 · Member D closeout (DI-1, SE-5, SE-6, SK-3). Rebased onto `origin/main` (`3757a92`), added React frontend install/dev/build instructions to `README.md`, wired `app.state.clock` and `app.state.ids` into `POST /transactions/{id}/reverse` with a provider regression test, appended Member D requirement rows to `docs/traceability.csv`, and refined 7 unfiled `brain/inbox/` and root research notes into `brain/resources/` with updated ADR and vault links (verified by `validate_repo_docs.py`).
+
+2026-11-30 · Recorded `ADR-005` (`docs/adr/0005-append-only-ledger-without-hash-chain.md`) closing `OI-1` for `v1.0.0` under the SRS §1.4 / `CA-3` database-enforced append-only scope decision, and updated `docs/admin-security.md`, `CHANGELOG.md`, `docs/traceability.csv`, and [[projects/2026-11-29-d09-admin-contract-diagrams-oi1]].

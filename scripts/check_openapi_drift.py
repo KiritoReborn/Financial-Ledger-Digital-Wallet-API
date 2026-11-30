@@ -62,17 +62,6 @@ class Drift:
 # Known drift with a fix already scheduled. Remove each entry in the change that fixes it.
 PENDING_CONTRACT_FIXES = frozenset({
     Drift("get", "/health", "operationId", "app 'health_health_get', contract 'health'"),
-    Drift("get", "/admin/reconcile", "operationId",
-          "app 'reconcile_ledger_admin_reconcile_get', contract 'reconcile'"),
-    Drift("get", "/admin/reconcile", "security", "app [], contract ['adminKey', 'bearerAuth']"),
-    Drift("post", "/transactions/{id}/reverse", "security",
-          "app [], contract ['adminKey', 'bearerAuth']"),
-    Drift("post", "/transactions/{id}/reverse", "parameters", "missing header 'idempotency-key'"),
-    *(
-        Drift("get", "/admin/reconcile", "response",
-              f"200: field 'mismatches[].{name}' only in the contract")
-        for name in ("actual", "check", "currency", "expected", "txn_id", "wallet_id")
-    ),
 })
 
 

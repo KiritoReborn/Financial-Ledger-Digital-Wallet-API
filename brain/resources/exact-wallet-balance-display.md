@@ -3,7 +3,7 @@ title: "Keeping the last digit of a wallet balance"
 type: research
 author: "Harshith (Member A)"
 date: "2026-11-28"
-category: "inbox"
+category: "resources"
 tags: ["wallets", "currency"]
 requirements: ["EI-UI-2", "EI-UI-8"]
 source: "SRS.pdf, EI-UI-8; frontend/src/api.js; frontend/tests/balances.test.js"
