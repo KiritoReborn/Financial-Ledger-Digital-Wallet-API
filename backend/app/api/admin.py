@@ -25,10 +25,14 @@ from pydantic import UUID4, BaseModel, ConfigDict
 from ..auth import ADMIN_ID, authenticated_user_id, bearer_token, token_digest
 from ..contracts import IdempotencyRequest
 from ..http import ApiError, error_response
-from ..posting import PostingError
-from ..services.idempotency import idempotency_key_openapi, parse_idempotency_key, run_idempotent
+from ..posting import LedgerPoster, PostingError
+from ..services.idempotency import (
+    SqliteRunIdempotent,
+    idempotency_key_openapi,
+    parse_idempotency_key,
+)
 from ..services.reconciliation import reconcile, sqlite_read_snapshot
-from ..services.reversal import poster, reverse_transaction
+from ..services.reversal import reverse_transaction
 from .errors import database_error
 
 # Document both admin credentials in OpenAPI; is_admin() still enforces
@@ -242,8 +246,12 @@ def reverse_ledger_transaction(
     write_tx = getattr(
         request.app.state, "write_transaction", request.app.state.database.transaction
     )
-    post_tx = getattr(request.app.state, "post_transaction", poster)
-    run_idem = getattr(request.app.state, "run_idempotent", run_idempotent)
+    post_tx = getattr(request.app.state, "post_transaction", None)
+    if post_tx is None:
+        post_tx = LedgerPoster(clock=request.app.state.clock, ids=request.app.state.ids)
+    run_idem = getattr(request.app.state, "run_idempotent", None)
+    if run_idem is None:
+        run_idem = SqliteRunIdempotent(clock=request.app.state.clock)
 
     try:
         with write_tx() as conn:

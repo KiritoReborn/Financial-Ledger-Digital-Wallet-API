@@ -631,3 +631,29 @@ def test_reverse_database_busy_and_unexpected_error_are_sanitized():
     }
     for leaked in ("/secret/", ADMIN_TOKEN, ADMIN_KEY, "broken-probe-key"):
         assert leaked not in broken.text
+
+
+def test_reverse_endpoint_uses_configured_clock_and_id_providers():
+    from uuid import uuid4
+
+    from app.contracts.fakes import FixedClock, SequenceIds
+
+    instant = datetime(2026, 11, 30, 12, 34, 56, tzinfo=UTC)
+    user_ids_and_wallets = [uuid4(), uuid4(), uuid4(), uuid4()]
+    reversal_id = uuid4()
+    app = create_app(
+        clock=FixedClock(instant),
+        ids=SequenceIds([*user_ids_and_wallets, reversal_id]),
+    )
+    with TestClient(app) as client:
+        data = _setup_live_ledger(client)
+        resp = client.post(
+            f"/transactions/{data['transfer_id']}/reverse",
+            headers={**ADMIN_HEADERS, "Idempotency-Key": "provider-rev-1"},
+        )
+
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["id"] == str(reversal_id)
+    assert body["created_at"] == "2026-11-30T12:34:56Z"
+    assert all(entry["created_at"] == "2026-11-30T12:34:56Z" for entry in body["entries"])
