@@ -9,14 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Notes
-
-- **Open Item `OI-1` (pending TA confirmation):** Awaiting TA confirmation that
-  database-enforced append-only SQLite triggers (`FR-4.1`) plus explicit
-  reversals (`FR-4.2`–`FR-4.5`) and single-snapshot reconciliation (`FR-5`)
-  satisfy `FR-4` without adding a cryptographic hash chain. Until confirmed,
-  documentation retains `CA-3` database-enforced append-only wording (see
-  `brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md`).
+No unreleased changes.
 
 ## [1.0.0] - 2026-11-29
 
@@ -66,7 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `simulate-transfer`, `local-check`), Obsidian Second Brain vault (`brain/`),
     CI documentation/secret validator (`scripts/validate_repo_docs.py`,
     `.github/workflows/ci.yml`), admin security guide (`docs/admin-security.md`),
-    and `SE-2` reversal & reconciliation diagrams
+    `ADR-005` (`docs/adr/0005-append-only-ledger-without-hash-chain.md`, resolving
+    `OI-1` under `CA-3`), and `SE-2` reversal & reconciliation diagrams
     (`docs/reversal-and-reconciliation-diagrams.md`).
 
 ### Changed

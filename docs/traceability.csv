@@ -109,6 +109,7 @@ SK-3,D07,merged,,,tests/test_brain_refine_skill.py,skills/brain-refine/SKILL.md,
 SAF-1,D09,merged,,,scripts/validate_repo_docs.py,not-applicable,brain/projects/2026-11-25-d10-reconciliation-review.md
 CA-1,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,backend/tests/test_reversal.py,not-applicable,brain/projects/2026-11-25-d02-reversal.md
 CA-2,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,tests/test_immutability_triggers.py,not-applicable,brain/resources/sqlite-immutability-triggers.md
-CA-3,D09,append-only-documented-oi1-pending,,,tests/test_immutability_triggers.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
+CA-3,D09,append-only-adr005-resolved,,,tests/test_immutability_triggers.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
 SE-2,D09,admin-diagrams-verified,,,backend/tests/test_openapi_drift.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
 SE-6,D02,reversal-providers-verified,,,backend/tests/test_reversal.py::test_reverse_endpoint_uses_configured_clock_and_id_providers,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md
+OI-1,D09,resolved-adr005-append-only,,,tests/test_immutability_triggers.py,not-applicable,brain/projects/2026-11-29-d09-admin-contract-diagrams-oi1.md

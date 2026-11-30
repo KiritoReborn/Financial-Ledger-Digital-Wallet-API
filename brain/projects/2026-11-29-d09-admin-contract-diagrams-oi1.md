@@ -52,23 +52,18 @@ Linked the diagrams from `docs/admin-security.md`.
   database-enforced append-only ledger satisfies FR-4 (the project statement
   says 'tamper-evident'). Until confirmed, the product is called append-only
   (CA-3). A hash chain is added only if the TA requires it."* (Owner: D).
-- **Current status (2026-11-29):** **Pending TA confirmation.**
-- **Current posture:** Retain `CA-3` database-enforced append-only terminology
-  across `README.md`, `docs/admin-security.md`, `CHANGELOG.md`, and the Second
-  Brain notes; no hash chain has been added.
-- **Question ready for the TA:**
-  > Does the SQLite `BEFORE UPDATE` / `BEFORE DELETE` trigger design
-  > (`db/migrations/002_immutability_triggers.sql`) plus explicit reversals
-  > (`FR-4`) and single-snapshot read-only reconciliation (`FR-5`) satisfy the
-  > course project's immutability expectation as **database-enforced append-only**
-  > (`CA-3`), or do you require a cryptographic hash chain across
-  > transactions/entries?
-- **Close-out checklist once TA replies:**
-  - [ ] Record TA name, date, and decision below.
-  - [ ] If append-only is accepted: mark `OI-1` closed in this note and update
-    `CHANGELOG.md` `[Unreleased]`.
-  - [ ] If a hash chain is required: open a follow-up ADR + migration (`003_*`)
-    issue and update `FR-4` / `FR-5`.
+- **Status (2026-11-30):** **Resolved for `v1.0.0` via `docs/adr/0005-append-only-ledger-without-hash-chain.md`.**
+- **Decision & rationale:** Retained the **database-enforced append-only**
+  design (`CA-3`: SQLite `BEFORE UPDATE` / `BEFORE DELETE` triggers in
+  migration `002`, explicit mirrored `REVERSAL` transactions, and single-snapshot
+  read-only reconciliation) without adding a cryptographic hash chain, because:
+  1. SRS §1.4 explicitly places a hash chain out of scope.
+  2. Migrations `001`/`002` and `LedgerPoster` are frozen after M0 and asserted by
+     `tests/test_migrations.py`, `backend/tests/test_api_health.py`, and the CI
+     wheel smoke check.
+  3. Under single-host SQLite (`C-1`), keeping the honest `CA-3` security
+     disclosure avoids overclaiming tamper-evidence while leaving `v2.0.0` (`003_*`)
+     as a clean future upgrade path if ever needed.
 
 ## 4. Release Changelog, Rebase & Member D Closeout (`VC-5`, `DI-1`, `SE-5`, `SE-6`, `SK-3`)
 

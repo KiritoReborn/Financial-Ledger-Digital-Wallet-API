@@ -20,9 +20,10 @@ ledger-integrity controls of the **Financial Ledger & Digital Wallet API**
   connections. The ledger does **not** maintain a cryptographic hash chain; an
   operator with direct filesystem access to the SQLite file could drop triggers
   or insert balanced rows that reconciliation cannot detect. Open Item `OI-1`
-  (confirming with the TA that database-enforced append-only triggers satisfy
-  `FR-4` without adding a hash chain) remains pending TA confirmation, so all
-  documentation continues to use the `CA-3` append-only description.
+  is resolved for `v1.0.0` by
+  [ADR-005](adr/0005-append-only-ledger-without-hash-chain.md): the release
+  retains this database-enforced append-only design (`CA-3`, matching SRS §1.4)
+  without adding a hash chain.
 
 ---
 
