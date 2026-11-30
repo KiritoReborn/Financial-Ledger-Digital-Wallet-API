@@ -32,7 +32,8 @@ function CredentialsGate({ onUnlock }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className="admin-access" onSubmit={submit}>
+      <h2>Admin access</h2>
       <p className="detail">
         Admin credentials are kept in page memory only for this session and are never
         persisted in browser storage or bundled into the frontend.
@@ -317,8 +318,8 @@ export default function AdminPage() {
               End admin session
             </button>
           </div>
-          <ReconcilePanel credentials={credentials} />
-          <ReversalPanel credentials={credentials} />
+          <div className="admin-tools"><ReconcilePanel credentials={credentials} />
+          <ReversalPanel credentials={credentials} /></div>
         </>
       )}
     </section>
