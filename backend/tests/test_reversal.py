@@ -639,11 +639,12 @@ def test_reverse_endpoint_uses_configured_clock_and_id_providers():
     from app.contracts.fakes import FixedClock, SequenceIds
 
     instant = datetime(2026, 11, 30, 12, 34, 56, tzinfo=UTC)
+    clearing_ids = [uuid4() for _ in range(3)]
     user_ids_and_wallets = [uuid4(), uuid4(), uuid4(), uuid4()]
     reversal_id = uuid4()
     app = create_app(
         clock=FixedClock(instant),
-        ids=SequenceIds([*user_ids_and_wallets, reversal_id]),
+        ids=SequenceIds([*clearing_ids, *user_ids_and_wallets, reversal_id]),
     )
     with TestClient(app) as client:
         data = _setup_live_ledger(client)
