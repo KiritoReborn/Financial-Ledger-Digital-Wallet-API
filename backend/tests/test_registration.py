@@ -118,8 +118,12 @@ def test_registration_and_wallet_use_configured_providers(api_environment):
 
     instant = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
     user_id, wallet_id = uuid4(), uuid4()
-    app = create_app(clock=FixedClock(instant), ids=SequenceIds([user_id, wallet_id]))
+    clearing_ids = [uuid4() for _ in range(3)]
+    app = create_app(clock=FixedClock(instant), ids=SequenceIds([*clearing_ids, user_id, wallet_id]))
     with TestClient(app) as client:
+        with app.state.database.transaction(write=False) as conn:
+            rows = conn.execute("SELECT id FROM wallets WHERE is_system = 1")
+            assert {row[0] for row in rows} == {str(value) for value in clearing_ids}
         registered = client.post("/users", json={"name": "Ada", "email": "ada@example.org"})
         assert registered.status_code == 201
         user = registered.json()

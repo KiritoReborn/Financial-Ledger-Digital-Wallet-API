@@ -72,7 +72,7 @@ def create_app(
         database.initialize()
         with database.transaction() as conn:
             bootstrap_admin(conn, credentials.token)
-            initialize_system_wallets(conn)
+            initialize_system_wallets(conn, app.state.ids)
         app.state.admin_credentials = credentials
         yield
 

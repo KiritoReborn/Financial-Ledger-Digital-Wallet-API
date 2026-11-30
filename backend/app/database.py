@@ -5,10 +5,10 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from uuid import uuid4
 
 from db.migrate import apply_migrations
 
+from .contracts import IdProvider
 from .currencies import CURRENCY_EXPONENTS
 
 
@@ -46,12 +46,15 @@ class SqliteDatabase:
             conn.execute("SELECT name FROM sqlite_schema LIMIT 1").fetchone()
 
 
-def initialize_system_wallets(conn: sqlite3.Connection) -> None:
+def initialize_system_wallets(conn: sqlite3.Connection, ids: IdProvider) -> None:
     """Keep one clearing wallet per supported currency, preserving existing balances."""
+    existing = {row[0] for row in conn.execute("SELECT currency FROM wallets WHERE is_system = 1")}
     for currency in CURRENCY_EXPONENTS:
+        if currency in existing:
+            continue
         conn.execute(
             """INSERT INTO wallets (id, currency, is_system, created_at)
                VALUES (?, ?, 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
                ON CONFLICT(currency) WHERE is_system = 1 DO NOTHING""",
-            (str(uuid4()), currency),
+            (str(ids.new_id()), currency),
         )
