@@ -45,7 +45,10 @@ npm --prefix frontend run dev
 
 Open the local URL printed by Vite. To run frontend tests and build the production bundle, run `npm --prefix frontend test` and `npm --prefix frontend run build`. See [frontend/README.md](frontend/README.md) for proxy and Prism mock options.
 
-## Stage 3 testing
+## Design and Stage 3 testing
+
+The [design document](docs/design.md) describes the system architecture,
+service boundaries, transfer sequence and SQLite data model.
 
 The [testing report](docs/testing.md) records the isolated test setup, test
 cases, execution results and skill evaluation. See the
