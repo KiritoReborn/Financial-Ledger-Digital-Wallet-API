@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = REPO_ROOT / "skills" / "brain-query"
+SKILL_DIR = REPO_ROOT / "skills" / "brain" / "brain-query"
 SKILL_FILE = SKILL_DIR / "SKILL.md"
 BRAIN = REPO_ROOT / "brain"
 LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]")

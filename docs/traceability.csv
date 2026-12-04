@@ -78,9 +78,9 @@ FR-1.7,B05,deposit-transfer-ui-merged,https://github.com/KiritoReborn/Financial-
 FR-2.4,B05,deposit-transfer-ui-merged,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/issues/54,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/55,frontend/tests/operation.test.js,not-applicable,brain/projects/2026-11-27-b05-deposit-transfer-ui.md
 FR-2.7,B05,deposit-transfer-ui-merged,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/issues/54,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/55,frontend/tests/operation.test.js,not-applicable,brain/projects/2026-11-27-b05-deposit-transfer-ui.md
 EI-UI-5,C08,history-and-demo-implemented,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/issues/48,,frontend/tests/ledger-demo.test.js,not-applicable,brain/projects/2026-11-28-c08-ledger-pages.md
-SK-2,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
-SB-3,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
-TQ-7,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
+SK-2,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
+SB-3,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
+TQ-7,B07,brain-query-skill-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/56,tests/test_brain_query_skill.py,skills/brain/brain-query/SKILL.md,brain/projects/2026-11-27-b07-brain-query.md
 FR-2.11,C06,transfer-detail-verified-local,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/issues/14,,backend/tests/test_history_integration.py,not-applicable,brain/projects/2026-11-26-c06-history.md
 FR-3.6,C06,owner-only-cursor-history-verified-local,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/issues/14,,tests/test_history.py,not-applicable,brain/projects/2026-11-26-c06-history.md
 SB-2,B10,notes-merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/63,not-applicable,not-applicable,brain/projects/2026-11-28-b10-member-b-review.md
@@ -105,7 +105,7 @@ FR-4.1,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wall
 FR-4.4,D02,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,backend/tests/test_reversal.py,not-applicable,brain/projects/2026-11-25-d02-reversal.md
 EI-UI-6,D05,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/65,frontend/tests/admin.test.js,not-applicable,brain/projects/2026-11-28-d05-admin-ui.md
 SK-5,D06,merged,,,tests/test_local_check_skill.py,skills/local-check/SKILL.md,brain/projects/2026-11-25-d04-d08-security-ci.md
-SK-3,D07,merged,,,tests/test_brain_refine_skill.py,skills/brain-refine/SKILL.md,brain/projects/2026-11-25-d10-reconciliation-review.md
+SK-3,D07,merged,,,tests/test_brain_refine_skill.py,skills/brain/brain-refine/SKILL.md,brain/projects/2026-11-25-d10-reconciliation-review.md
 SAF-1,D09,merged,,,scripts/validate_repo_docs.py,not-applicable,brain/projects/2026-11-25-d10-reconciliation-review.md
 CA-1,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,backend/tests/test_reversal.py,not-applicable,brain/projects/2026-11-25-d02-reversal.md
 CA-2,D01,merged,,https://github.com/KiritoReborn/Financial-Ledger-Digital-Wallet-API/pull/40,tests/test_immutability_triggers.py,not-applicable,brain/resources/sqlite-immutability-triggers.md
