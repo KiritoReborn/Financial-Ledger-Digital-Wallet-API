@@ -113,3 +113,5 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 2026-12-04 · Added [[projects/stage-two-design-review]] to the stage review index. Reviewed the design diagrams, transaction decisions and Second Brain workflows against main at `694fd4c`.
 
 2026-12-04 · Local closeout review. Matched deposit, transfer, retry and lock-timeout requirements to tests. Documented the shared connection in [wallet design](../docs/wallet-design.md) and the single writer wait in [ADR 0006](../docs/adr/0006-sqlite-busy-timeout.md). The health route now declares the operation ID used by the API contract.
+
+2026-12-04 · [[projects/stage-three-testing-review|Stage 3 testing review]]. Added the isolated FR-1 to FR-5 wallet lifecycle test and linked the [test plan and results](../docs/testing.md), [traceability matrix](../docs/traceability.md) and [defect regressions](../docs/defects.md). Verified the live reference workload and all eight simulate-transfer steps on a disposable SQLite ledger.

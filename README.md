@@ -45,6 +45,14 @@ npm --prefix frontend run dev
 
 Open the local URL printed by Vite. To run frontend tests and build the production bundle, run `npm --prefix frontend test` and `npm --prefix frontend run build`. See [frontend/README.md](frontend/README.md) for proxy and Prism mock options.
 
+## Stage 3 testing
+
+The [testing report](docs/testing.md) records the isolated test setup, test
+cases, execution results and skill evaluation. See the
+[requirements traceability matrix](docs/traceability.md), [defect log](docs/defects.md)
+and [Stage 3 review](brain/projects/stage-three-testing-review.md) for the
+submission evidence.
+
 ## Important Notices
 
 * **Simulated funds only (SAF-1):** Deposits are simulated funding, not payments. No real money is moved, and the system must not be connected to real payment services.
