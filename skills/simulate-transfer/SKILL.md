@@ -7,7 +7,7 @@ description: Run one end-to-end simulation against a running Financial Ledger AP
 
 Exercise the money paths of a running **Financial Ledger & Digital Wallet API**
 in one repeatable run, and prove that a replayed transfer never moves money
-twice (`SK-6`, `FR-1.6`, `FR-1.7`, `FR-2.4`, `FR-2.7`, `FR-2.10`, `FR-4.2`).
+twice (`SK-4`, `SK-6`, `FR-1.6`, `FR-1.7`, `FR-2.4`, `FR-2.7`, `FR-3.3`, `FR-5.3`).
 
 ## Secret-Safety Rules (`SK-6`, `NFR-SEC-7`)
 
@@ -72,6 +72,24 @@ The script prints the report itself:
 
 It is followed by the opening, expected and final balance of each user, and
 `**Overall:** PASS` or `FAIL`.
+
+## Stage 3 test results
+
+On 4 December 2026, the live run against local Uvicorn and a disposable SQLite
+database passed all eight steps and exited with status 0. Reconciliation
+returned `ok: true`. Final balances were **7,200** and **7,800** minor units.
+
+```bash
+python -m pytest -q tests/test_simulate_transfer_skill.py backend/tests/test_simulate_transfer.py
+```
+
+The focused run passed **14 tests**. The six
+[skill checks](../../tests/test_simulate_transfer_skill.py) verify the
+instructions, expected amounts, and secret-handling rules. The eight
+[execution checks](../../backend/tests/test_simulate_transfer.py) exercise the
+real app, repeated runs, report formats, and sanitized failures. See the
+[testing report](../../docs/testing.md#project-2-skill-evaluation) for the live
+results by step.
 
 ## Second Brain References (`SB-0`–`SB-7`)
 
