@@ -16,6 +16,7 @@ class HealthStatus(BaseModel):
 
 @router.get(
     "/health",
+    operation_id="health",
     response_model=HealthStatus,
     tags=["health"],
     responses={

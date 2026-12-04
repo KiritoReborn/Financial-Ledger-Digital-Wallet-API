@@ -21,18 +21,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..auth import authenticated_user_id
 from ..contracts import Currency, IdempotencyRequest, OperationResult, PostingRequest
 from ..http import ApiError
-from ..posting import LedgerPoster
 from ..services.idempotency import (
     idempotency_key_openapi,
     parse_idempotency_key,
-    run_idempotent,
 )
 from .errors import database_error
 
 # Documents bearer auth in OpenAPI only; _authenticate still returns the 401 envelope.
 bearer = HTTPBearer(scheme_name="bearerAuth", auto_error=False)
 router = APIRouter(dependencies=[Depends(bearer)])
-poster = LedgerPoster()
 
 
 class DepositRequest(BaseModel):
@@ -162,7 +159,7 @@ def deposit(
             currency = _owned_wallet(conn, wallet_id, user_id)
 
             def operation() -> OperationResult:
-                posted = poster(
+                posted = request.app.state.post_transaction(
                     conn,
                     PostingRequest(
                         "DEPOSIT",
@@ -174,7 +171,7 @@ def deposit(
                 )
                 return OperationResult(201, _transaction_body(conn, posted.txn_id), posted.txn_id)
 
-            result = run_idempotent(
+            result = request.app.state.run_idempotent(
                 conn,
                 IdempotencyRequest(user_id, "DEPOSIT", key, wallet_id, request_body),
                 operation,

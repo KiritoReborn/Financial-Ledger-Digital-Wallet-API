@@ -11,11 +11,8 @@ import sqlite3
 from dataclasses import dataclass
 from uuid import UUID
 
-from ..contracts import Currency, OperationResult, PostingRequest
+from ..contracts import Currency, OperationResult, PostingRequest, PostTransaction
 from ..http import ApiError
-from ..posting import LedgerPoster
-
-poster = LedgerPoster()
 
 
 @dataclass(frozen=True)
@@ -64,7 +61,7 @@ def _transfer_body(conn: sqlite3.Connection, txn_id: UUID, transfer: TransferInp
 
 
 def post_transfer(
-    conn: sqlite3.Connection, user_id: UUID, transfer: TransferInput
+    conn: sqlite3.Connection, user_id: UUID, transfer: TransferInput, poster: PostTransaction
 ) -> OperationResult:
     """Move funds between two user wallets; the caller owns the transaction."""
     _check_wallets(conn, user_id, transfer)

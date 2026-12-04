@@ -1,14 +1,11 @@
 openapi: 3.0.3
 info:
   title: Financial Ledger & Digital Wallet API
-  version: 0.1.0-provisional
-  description: Simulated funds only. C02 contract proposal from the final 14-page SRS and revised work
-    plan. Mock responses are static examples; real auth, idempotency, posting and reconciliation remain
-    with their owners. DTO shapes not fixed by the SRS and the integer history cursor require team approval.
-    Full FastAPI drift checking belongs to B08 after routes are implemented.
+  version: 1.0.0
+  description: Double-entry wallet API for simulated funds. Mock responses are static examples.
 servers:
 - url: http://127.0.0.1:8000
-  description: Real API (partially implemented)
+  description: Local API
 - url: http://127.0.0.1:4010
   description: Local Prism mock
 paths:

@@ -644,7 +644,7 @@ def test_reverse_endpoint_uses_configured_clock_and_id_providers():
     reversal_id = uuid4()
     app = create_app(
         clock=FixedClock(instant),
-        ids=SequenceIds([*clearing_ids, *user_ids_and_wallets, reversal_id]),
+        ids=SequenceIds([*clearing_ids, *user_ids_and_wallets, uuid4(), uuid4(), reversal_id]),
     )
     with TestClient(app) as client:
         data = _setup_live_ledger(client)

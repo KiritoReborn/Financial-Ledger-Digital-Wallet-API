@@ -109,3 +109,5 @@ The registration endpoint and admin bootstrap passed the HTTP and restart tests.
 2026-11-30 · Recorded `ADR-005` (`docs/adr/0005-append-only-ledger-without-hash-chain.md`) closing `OI-1` for `v1.0.0` under the SRS §1.4 / `CA-3` database-enforced append-only scope decision, and updated `docs/admin-security.md`, `CHANGELOG.md`, `docs/traceability.csv`, and [[projects/2026-11-29-d09-admin-contract-diagrams-oi1]].
 
 2026-11-30 · System wallets use the application ID provider on first start and when a currency is missing. The registration regression checks the seeded IDs alongside the user and wallet IDs. Added the frontend test and production build job and linked the Member A configuration and security evidence in the traceability matrix. [[projects/fr-1-wallets]]
+
+2026-12-04 · Local closeout review. Matched deposit, transfer, retry and lock-timeout requirements to tests. Documented the shared connection in [wallet design](../docs/wallet-design.md) and the single writer wait in [ADR 0006](../docs/adr/0006-sqlite-busy-timeout.md). The health route now declares the operation ID used by the API contract.

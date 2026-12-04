@@ -60,9 +60,7 @@ class Drift:
 
 
 # Known drift with a fix already scheduled. Remove each entry in the change that fixes it.
-PENDING_CONTRACT_FIXES = frozenset({
-    Drift("get", "/health", "operationId", "app 'health_health_get', contract 'health'"),
-})
+PENDING_CONTRACT_FIXES = frozenset()
 
 
 def load_contract(path: Path = SPEC_PATH) -> dict:

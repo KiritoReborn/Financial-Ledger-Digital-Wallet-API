@@ -1,8 +1,8 @@
-# C02 API contract and mock
+# API contract and mock
 
 `openapi.yaml` describes all 11 operations in the final 14-page SRS. It is an
-OpenAPI 3.0.3 proposal, version 0.1.0-provisional, pending A/B/D review.
-It documents their routes without implementing their services.
+OpenAPI 3.0.3 document for API version 1.0.0. Run
+`python scripts/check_openapi_drift.py` to compare it with the application.
 
 ## Run the mock
 
@@ -29,16 +29,12 @@ request errors are Prism errors; use the declared fixtures to preview the
 application's error envelope. A static request ID is a fixture, not the real
 server's per-request generation behavior.
 
-## Contract decisions requiring review
+## Contract decisions
 
-- Resource IDs use UUID v4. History entry IDs and `before_id` are proposed as
-  positive SQLite integers, matching A's actual migration 001 and the SRS ER
-  figure's auto-generated entry key. The SRS's general UUID convention creates
-  an ambiguity: A/B/D must agree on this exception before freezing the contract.
-  No migration is changed here.
-- DTO envelopes not explicitly fixed by the SRS are proposals. In particular,
-  history returns `entries` and `next_before_id`; registration returns its token
-  once; reconciliation returns `ok`, `checks` and `mismatches`.
+- Wallet and transaction IDs use UUID v4. Ledger entry IDs and the history
+  cursor use positive SQLite integers, so pagination follows ledger entry order.
+- History returns `entries` and `next_before_id`. Registration returns its
+  token once. Reconciliation returns `ok`, `checks` and `mismatches`.
 - Strict integer money (1 through 10^12), supported currencies, UUID v4 shape,
   unknown-field rejection, ownership/auth errors and financial idempotency
   headers are documented. The supplemental 16 KiB body limit is identified in
