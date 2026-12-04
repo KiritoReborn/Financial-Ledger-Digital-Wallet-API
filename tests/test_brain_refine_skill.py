@@ -1,10 +1,10 @@
-"""D07 validation checks for skills/brain-refine/SKILL.md (SRS SK-3, SK-6, SB-0..SB-7)."""
+"""D07 validation checks for skills/brain/brain-refine/SKILL.md (SRS SK-3, SK-6, SB-0..SB-7)."""
 
 import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = REPO_ROOT / "skills" / "brain-refine"
+SKILL_DIR = REPO_ROOT / "skills" / "brain" / "brain-refine"
 SKILL_FILE = SKILL_DIR / "SKILL.md"
 BRAIN_DIR = REPO_ROOT / "brain"
 

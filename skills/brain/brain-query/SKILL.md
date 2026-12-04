@@ -28,7 +28,7 @@ team's Second Brain vault, and cite the notes behind every statement
 1. From the repository root, run the search with the question in quotes:
 
    ```bash
-   python skills/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"
+   python skills/brain/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"
    ```
 
    It ranks every note under `brain/` (the PARA folders, `index.md` and
@@ -51,8 +51,8 @@ team's Second Brain vault, and cite the notes behind every statement
 To draft an ADR or an SRS section from the vault, add `--draft`:
 
 ```bash
-python skills/brain-query/scripts/brain_query.py "idempotency key replay and conflict" --draft adr
-python skills/brain-query/scripts/brain_query.py "transfer rules and errors" --draft srs
+python skills/brain/brain-query/scripts/brain_query.py "idempotency key replay and conflict" --draft adr
+python skills/brain/brain-query/scripts/brain_query.py "transfer rules and errors" --draft srs
 ```
 
 The ADR draft has `status: draft`, Context, Decision, Consequences, the

@@ -11,3 +11,5 @@ A request that fails to acquire the lock has made no ledger changes.
 The HTTP stress harness submits each competing transfer once. The held-lock
 case in `backend/tests/test_exactly_once_http.py` checks the error response
 and database state. See the [stress run notes](../../brain/projects/2026-11-26-c07-http-stress.md).
+
+The [SQLite locking and retry note](../../brain/resources/sqlite-begin-immediate-and-same-key-races.md) explains why a timed-out writer can safely retry with the same key.

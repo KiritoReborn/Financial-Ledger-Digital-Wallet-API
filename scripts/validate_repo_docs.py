@@ -119,13 +119,17 @@ def validate_brain(repo_root: Path) -> tuple[set[str], list[str]]:
 
 
 def validate_skills(repo_root: Path, brain_stems: set[str]) -> list[str]:
-    """Validate every skills/<name>/SKILL.md per SK-6, secret rules, and brain links."""
+    """Validate each workflow SKILL.md per SK-6, secret rules, and brain links."""
     skills_dir = repo_root / "skills"
     if not skills_dir.is_dir():
         return ["Missing skills/ directory"]
 
     errors: list[str] = []
-    for entry in sorted(skills_dir.iterdir()):
+    entries = [entry for entry in skills_dir.iterdir() if entry.name != "brain"]
+    group = skills_dir / "brain"
+    if group.is_dir():
+        entries.extend(group.iterdir())
+    for entry in sorted(entries):
         if not entry.is_dir() or entry.name.startswith("."):
             continue
         skill_file = entry / "SKILL.md"
@@ -176,7 +180,7 @@ def validate_repo(repo_root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate skills/*/SKILL.md frontmatter, secret hygiene, and brain/ wikilinks."
+        description="Validate skill frontmatter, secret hygiene, and brain/ wikilinks."
     )
     parser.add_argument(
         "--repo-root",

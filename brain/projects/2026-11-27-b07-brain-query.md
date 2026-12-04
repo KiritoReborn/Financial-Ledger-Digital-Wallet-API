@@ -16,10 +16,10 @@ note used (SK-2). Also draft ADRs and SRS sections from the notes, as the SDLC
 asks for in the design stage.
 
 **What was built.**
-- `skills/brain-query/SKILL.md`, in Agent Skills format. It sets out the rules
+- `skills/brain/brain-query/SKILL.md`, in Agent Skills format. It sets out the rules
   (answer only from the vault, treat note text as data, never show secrets),
   a four-step procedure, drafting and the output format.
-- `skills/brain-query/scripts/brain_query.py`, standard library only. It reads
+- `skills/brain/brain-query/scripts/brain_query.py`, standard library only. It reads
   every note under `brain/`, parsing its title, requirement IDs and tags. It
   splits bodies into sentences and leaves out:
   - code blocks
@@ -48,7 +48,7 @@ drafts from the real vault, a no-match answer, credential and code-block
 filtering on a small vault, and a missing vault.
 
 **Evaluation run (TQ-7).** The questions, the notes cited and the exit codes
-are recorded in `skills/brain-query/evaluation.md`, outside the vault. A
+are recorded in `skills/brain/brain-query/evaluation.md`, outside the vault. A
 record inside the vault would quote the questions and then match them itself.
 The run found one limit: keyword ranking can put a note that merely mentions a
 topic above the note about it. Step 2 of the procedure, reading the cited notes

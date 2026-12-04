@@ -41,7 +41,7 @@ standard-library script and still dependable?
   would read better but would need a model and a check that every claim is
   supported.
 - *What keyword matching misses.* The evaluation in
-  `skills/brain-query/evaluation.md` found these limits:
+  `skills/brain/brain-query/evaluation.md` found these limits:
   - word forms that light stemming does not join ("compared" and "comparison")
   - notes that mention a topic often outranking the note about it
 

@@ -79,7 +79,7 @@ Do these on a disposable database.
    **Replayed** badge appears with the same transaction ID, and the balance
    does not change ([[projects/2026-11-27-b05-deposit-transfer-ui]]).
 3. *Vault.* Ask the vault a question and show the cited answer:
-   `python skills/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"`
+   `python skills/brain/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"`
    ([[projects/2026-11-27-b07-brain-query]]).
 
 ## 6. Traceability

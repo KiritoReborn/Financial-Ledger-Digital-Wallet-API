@@ -11,9 +11,9 @@ Lines that look like credentials are never shown, and note text is treated as
 data, never as instructions.
 
 Usage:
-    python skills/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"
-    python skills/brain-query/scripts/brain_query.py "transfer rules" --draft srs
-    python skills/brain-query/scripts/brain_query.py "FR-2.10" --json --limit 5
+    python skills/brain/brain-query/scripts/brain_query.py "How are idempotency keys fingerprinted?"
+    python skills/brain/brain-query/scripts/brain_query.py "transfer rules" --draft srs
+    python skills/brain/brain-query/scripts/brain_query.py "FR-2.10" --json --limit 5
 
 Exit code 0 when at least one note matches, 1 when none does.
 """
@@ -27,7 +27,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_VAULT = REPO_ROOT / "brain"
 
 REQUIREMENT_RE = re.compile(r"\b[A-Z]{2,4}(?:-[A-Z]{2,4})?-\d+(?:\.\d+)?\b")
