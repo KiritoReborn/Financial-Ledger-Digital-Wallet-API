@@ -62,3 +62,5 @@ No unfiled inbox notes (all captures filed under `resources/` via `brain-refine`
 ## Stage reviews
 
 - [[projects/member-a-stage-one-review|Stage 1 review for Member A]]
+- [[projects/stage-two-design-review|Stage 2 design review]]
+- [[projects/stage-three-testing-review|Stage 3 testing review]]

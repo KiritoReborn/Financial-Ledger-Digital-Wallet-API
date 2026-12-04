@@ -122,3 +122,8 @@ EI-UI-4,B05,implemented,,,frontend/tests/operation.test.js,not-applicable,brain/
 FR-2.1,B03,implemented,,,backend/tests/test_transfers.py,not-applicable,brain/projects/2026-11-25-b03-transfers.md
 SK-4,B06,implemented,,,tests/test_simulate_transfer_skill.py,skills/simulate-transfer/SKILL.md,brain/projects/2026-11-27-b06-simulate-transfer.md
 FR-3.4,C07,implemented,,,backend/tests/test_exactly_once_http.py,not-applicable,brain/projects/2026-11-26-c07-http-stress.md
+TST-1,Stage 3,FR-1 through FR-5 isolated lifecycle verified,,,tests/test_wallet_system.py::test_wallet_lifecycle_from_deposit_to_reconciliation,not-applicable,brain/projects/stage-three-testing-review.md
+NFR-PERF-1,Stage 3,live reference workload verified,,,scripts/check_transfer_stress.py,not-applicable,brain/projects/stage-three-testing-review.md
+SK-4,Stage 3,eight live simulation steps verified,,,backend/tests/test_simulate_transfer.py::test_full_simulation_passes_all_eight_steps,skills/simulate-transfer/SKILL.md,brain/projects/stage-three-testing-review.md
+TQ-8,Stage 3,defect regressions rechecked,,,backend/tests/test_openapi_drift.py,not-applicable,brain/projects/stage-three-testing-review.md
+SB-7,Stage 3,testing review indexed,,,scripts/validate_repo_docs.py,not-applicable,brain/projects/stage-three-testing-review.md
