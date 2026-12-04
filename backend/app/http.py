@@ -5,7 +5,6 @@ import logging
 import sqlite3
 from dataclasses import dataclass
 from time import perf_counter
-from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +12,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .contracts import IdProvider
 from .posting import PostingError
 
 MAX_BODY_BYTES = 16 * 1024
@@ -165,14 +165,15 @@ class RequestSafetyMiddleware:
 class RequestContextMiddleware:
     """Generate an independent ID and one value-free structured request log."""
 
-    def __init__(self, app: ASGIApp):
+    def __init__(self, app: ASGIApp, ids: IdProvider):
         self.app = app
+        self.ids = ids
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        request_id = str(uuid4())
+        request_id = str(self.ids.new_id())
         scope.setdefault("state", {})["request_id"] = request_id
         status = 500
         start = perf_counter()

@@ -21,6 +21,8 @@ from .contracts import Clock, IdProvider, UtcClock, UuidIds
 from .database import SqliteDatabase, initialize_system_wallets
 from .health import DatabaseReadiness
 from .http import RequestContextMiddleware, RequestSafetyMiddleware, install_error_handlers
+from .posting import LedgerPoster
+from .services.idempotency import SqliteRunIdempotent
 
 
 def _validate_frontend_origin(value: str) -> str:
@@ -79,7 +81,7 @@ def create_app(
     application = FastAPI(
         title="Financial Ledger & Digital Wallet API",
         description="Simulated-funds course project. Registration, health and administrative reconciliation.",
-        version="0.0.1",
+        version="1.0.0",
         lifespan=lifespan,
     )
     application.state.clock = clock if clock is not None else UtcClock()
@@ -110,7 +112,9 @@ def create_app(
         ],
         expose_headers=["Idempotent-Replayed", "X-Request-ID"],
     )
-    application.add_middleware(RequestContextMiddleware)
+    application.state.post_transaction = LedgerPoster(clock=application.state.clock, ids=application.state.ids)
+    application.state.run_idempotent = SqliteRunIdempotent(clock=application.state.clock)
+    application.add_middleware(RequestContextMiddleware, ids=UuidIds())
     application.include_router(users_router)
     application.include_router(wallets_router)
     application.include_router(health_router)

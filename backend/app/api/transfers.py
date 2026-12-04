@@ -23,7 +23,6 @@ from ..http import ApiError
 from ..services.idempotency import (
     idempotency_key_openapi,
     parse_idempotency_key,
-    run_idempotent,
 )
 from ..services.transfers import TransferInput, post_transfer
 from .errors import database_error
@@ -99,10 +98,10 @@ def create_transfer(body: TransferRequest, request: Request) -> JSONResponse:
         with request.app.state.database.transaction() as conn:
             user_id = _authenticate(conn, request)
             key = parse_idempotency_key(request.headers.get("idempotency-key"))
-            result = run_idempotent(
+            result = request.app.state.run_idempotent(
                 conn,
                 IdempotencyRequest(user_id, "TRANSFER", key, None, request_body),
-                lambda: post_transfer(conn, user_id, transfer),
+                lambda: post_transfer(conn, user_id, transfer, request.app.state.post_transaction),
             )
     except sqlite3.Error as error:
         return database_error(error)
